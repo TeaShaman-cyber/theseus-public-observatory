@@ -88,3 +88,24 @@ test("run metadata names GitHub execution identity when available", () => {
     collector: "collect-public-status-v1",
   });
 });
+
+test("absent or empty execution environment preserves unknown provenance", () => {
+  const keys = ["GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_REPOSITORY", "GITHUB_WORKFLOW", "GITHUB_REF", "GITHUB_SHA"];
+  const expected = {
+    github_run_id: null, github_run_attempt: null, github_repository: null,
+    github_workflow: null, github_ref: null, github_sha: null,
+    collector: "collect-public-status-v1",
+  };
+  assert.deepEqual(buildRunMetadata({}), expected);
+  assert.deepEqual(buildRunMetadata(Object.fromEntries(keys.map(key => [key, ""]))), expected);
+  assert.deepEqual(buildRunMetadata({GITHUB_RUN_ID: "123"}), {...expected, github_run_id:"123"});
+});
+
+test("run attempts never coerce malformed or unsafe identities into valid attempts", () => {
+  for (const attempt of ["1junk", "1.5", "1e3", "0", "-1", "+1", " 1", "1 ", "01", "9007199254740992", true, 1, null, undefined]) {
+    assert.equal(buildRunMetadata({GITHUB_RUN_ATTEMPT:attempt}).github_run_attempt, null, String(attempt));
+  }
+  for (const attempt of ["1", "2", "9007199254740991"]) {
+    assert.equal(buildRunMetadata({GITHUB_RUN_ATTEMPT:attempt}).github_run_attempt, Number(attempt));
+  }
+});
