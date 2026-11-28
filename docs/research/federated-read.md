@@ -342,3 +342,33 @@ and output hashes. Do not treat preflight as proof that the method has
 been pre-registered before inspecting outcomes, or that source revisions,
 permissions and actual coverage have been verified. Existing science
 readers remain the only path to measurement receipts.
+
+## Sequential input execution (library pilot)
+
+```python
+from scripts.research_execute import execute, read_from_science_cli
+
+# Explicit call performs the selected reads; no scheduling or automatic execution.
+receipt = execute(plan, read_from_science_cli)
+```
+
+The caller supplies a trusted reader adapter. The provided adapter uses the
+existing science CLI parser and reader functions, without invoking a shell.
+The plan is recompiled before the first read. Each selection is attempted
+once, in plan order; a reader exception or inconsistent receipt stops the
+sequence. Later entries are `not_run`. Already accepted receipts remain
+in the result, with their normalized row and full receipt digests. No failed
+entry is represented as a measurement.
+
+The binding checks source, route, selected window, selected station/quality/
+sensor, numeric field types, row digest, time support, duplicate coordinates/
+timestamps, expected regular grid and missing counts. WGLC uses the existing
+cell-center selection. Sierra remains irregular with unknown coverage.
+The reader is still responsible for upstream validation and source identity.
+Hashes identify content, not authenticated origin; the pilot does not verify
+the executable revision, implement a global transfer/time budget, or persist
+results. The caller must establish runtime identity and access permission,
+including source restrictions, separately. An accepted receipt is
+`INPUTS_REQUIRE_REVIEW`, not an analysis authorization or inference.
+No method text is executed. Synthetic tests cover all six reader routes;
+no live multi-source execution has been performed for this pilot.
