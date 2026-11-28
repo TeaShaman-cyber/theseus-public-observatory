@@ -182,7 +182,7 @@ def compile_plan(value):
         seen.add(normalized["id"])
         selections.append(normalized)
         reads.append(read)
-    plan = {**value, "selections": selections}
+    plan = {**value, "controls": list(controls), "selections": selections}
     return {
         "schema_version": 1,
         "status": "SELECTIONS_VALIDATED",

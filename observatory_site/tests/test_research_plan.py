@@ -267,3 +267,12 @@ class ResearchPlanTests(unittest.TestCase):
                 for name, call in calls.items():
                     if name != reader:
                         call.assert_not_called()
+
+    def test_receipt_does_not_alias_callers_mutable_controls(self):
+        value = plan(selection("mag", "intermagnet-minute", {"station": "irt"}))
+        receipt = rp.compile_plan(value)
+        original = copy.deepcopy(receipt)
+        value["controls"].append("Changed after compilation.")
+        value["selections"][0]["options"]["station"] = "had"
+        self.assertEqual(receipt, original)
+        self.assertEqual(receipt["plan_sha256"], rp.digest(receipt["plan"]))
