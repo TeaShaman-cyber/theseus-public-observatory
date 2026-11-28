@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "question": "Are the selected NCK and WGLC inputs available for a daily-scale retrospective comparison?",
+  "hypothesis": "Daily lightning density may provide context for daily summaries of Schumann frequencies.",
+  "method": "Feasibility only: inspect each selection's coverage and temporal support; do not calculate association until a daily estimand and aggregation are independently justified.",
+  "controls": [
+    "Preserve missing frequency values and valid zero lightning density.",
+    "Local lightning density is not global excitation; no sub-daily attribution."
+  ],
+  "stop_rule": "Stop if coverage, source terms or temporal and spatial support are insufficient; no causal claim.",
+  "selections": [
+    {
+      "id": "nck",
+      "source": "schumann-nck-frequency",
+      "start": "2023-02-10T00:00:00Z",
+      "end": "2023-02-13T00:00:00Z",
+      "options": {}
+    },
+    {
+      "id": "lightning",
+      "source": "wglc-daily-density",
+      "start": "2023-02-10T00:00:00Z",
+      "end": "2023-02-13T00:00:00Z",
+      "options": {"bbox": [46, 48, 16, 18]}
+    }
+  ]
+}

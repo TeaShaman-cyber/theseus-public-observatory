@@ -302,3 +302,43 @@ not that credentials, remote sources, coverage or data quality are live.
 Use the actual bounded read and inspect the existing coverage and selection
 digest before planning an analysis. No new source, service or browser
 dependency is introduced.
+
+## Agent research plan (offline preflight)
+
+```sh
+python3 scripts/research_plan.py < experiments/research-plan/example.json
+```
+
+This JSON-in/JSON-out CLI compiles a declarative plan into explicit read
+arguments. It does **not** run the reads, execute a method, authorize access,
+or establish scientific validity. Its status `SELECTIONS_VALIDATED` means
+only that local selection constraints passed. Availability and method
+validation are `not_checked`, inference is `NONE`.
+
+Plan schema v1 requires exactly: `schema_version`, `question`,
+`hypothesis`, `method`, `controls`, `stop_rule`, `selections`.
+Each selection has a unique `id`, `source`, half-open `start` and
+`end` UTC strings, and an `options` object with source-specific CLI
+options. Text is declarative, not code. The compiler rejects duplicate
+JSON keys, nonfinite values, unsupported options, out-of-bounds windows,
+and ambiguous input. Pilot limits are 64 KiB UTF-8 input, 1–16 selections,
+1–16 controls and 4096 characters per text field; these are implementation
+limits, not scientific sample-size recommendations.
+
+The response retains the normalized plan, separate SHA-256 digests of
+the normalized plan and current catalog mapping, and an ordered list
+of fixed-script argv arrays (without the Python interpreter).
+Digests use Python JSON with sorted keys, compact separators, ASCII
+escaping and no NaN. They identify the declaration and metadata, not
+observed input data or exact source code. Default field ordering and
+quality are made explicit. Per-read bounds and rights are preserved;
+unknown budgets remain null and are not an aggregate budget guarantee.
+Use argv as separate arguments, never interpolate into a shell command.
+
+The included example is a feasibility plan, not a registered scientific
+hypothesis or evidence. A later execution receipt must bind exact
+repository revision, inputs, coverage, method/version, seed if applicable,
+and output hashes. Do not treat preflight as proof that the method has
+been pre-registered before inspecting outcomes, or that source revisions,
+permissions and actual coverage have been verified. Existing science
+readers remain the only path to measurement receipts.
