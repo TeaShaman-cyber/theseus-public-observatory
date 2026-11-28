@@ -5,11 +5,16 @@ function payloadHash(payloadText) {
   return createHash("sha256").update(payloadText, "utf8").digest("hex");
 }
 
+function runAttempt(value) {
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return null;
+  const attempt = Number(value);
+  return Number.isSafeInteger(attempt) ? attempt : null;
+}
+
 export function buildRunMetadata(env = process.env) {
-  const attempt = Number.parseInt(env.GITHUB_RUN_ATTEMPT ?? "", 10);
   return {
     github_run_id: env.GITHUB_RUN_ID || null,
-    github_run_attempt: Number.isFinite(attempt) ? attempt : null,
+    github_run_attempt: runAttempt(env.GITHUB_RUN_ATTEMPT),
     github_repository: env.GITHUB_REPOSITORY || null,
     github_workflow: env.GITHUB_WORKFLOW || null,
     github_ref: env.GITHUB_REF || null,
