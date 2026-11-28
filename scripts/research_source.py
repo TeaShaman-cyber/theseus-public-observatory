@@ -57,7 +57,7 @@ def git(root, *args):
     )
 
 
-def capture(root, revision):
+def capture(root, revision, *, paths=SOURCE_PATHS):
     """Read regular committed blobs at a full commit ID, never checkout bytes."""
     if type(revision) is not str or not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("full SHA-1 commit required")
@@ -67,7 +67,7 @@ def capture(root, revision):
     ):
         raise ValueError("commit identity mismatch")
     tree = git(root, "rev-parse", revision + "^{tree}").decode().strip()
-    listing = git(root, "ls-tree", "-r", "-z", revision, "--", *SOURCE_PATHS)
+    listing = git(root, "ls-tree", "-r", "-z", revision, "--", *paths)
     files, blobs = {}, {}
     total = 0
     for record in listing.split(b"\0"):
@@ -77,7 +77,7 @@ def capture(root, revision):
         mode, kind, oid = meta.decode("ascii").split()
         path = name.decode("utf-8")
         if (
-            path not in SOURCE_PATHS
+            path not in paths
             or path in files
             or mode not in ("100644", "100755")
             or kind != "blob"
@@ -96,7 +96,7 @@ def capture(root, revision):
             "bytes": size,
             "sha256": hashlib.sha256(data).hexdigest(),
         }
-    if set(files) != set(SOURCE_PATHS):
+    if set(files) != set(paths):
         raise ValueError("incomplete committed source bundle")
     return {
         "schema_version": 1,

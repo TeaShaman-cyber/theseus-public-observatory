@@ -399,3 +399,34 @@ installed dependencies, a check of provider data, or evidence of actual
 scientific execution. No live read is triggered. A future execution
 entrypoint must bind actual input receipts and runtime/dependency identity
 to the same captured source, and enforce aggregate resource limits.
+
+## Pinned input execution pilot (Linux/POSIX)
+
+The explicit execution entrypoint is
+`python3 scripts/research_run.py --revision FULL_COMMIT --execute < plan.json`.
+Use a trusted reviewed revision containing the runner. This mode actually
+requests data; the preflight commands above remain offline. The pilot
+admits only OMNI, INTERMAGNET and NCK: no optional Python packages or
+private storage access. GFZ, Sierra and WGLC remain available through the
+existing individual readers, but not this aggregate runner.
+
+The captured worker and launcher must agree on limits before any read.
+The whole plan must fit 32 logical requests and 16 MiB of declared
+response-read capacity (each response allowance includes the overflow
+sentinel byte); no retries. These are admission bounds on reader payload
+reads, not measured HTTP/TLS wire bytes. Wire bytes remain unknown.
+The read phase has a 120-second deadline, each subprocess at most 50
+seconds, and bounded stdout (2 MiB per read, 34 MiB overall). A separate
+135-second outer timeout kills the worker process group; on outer failure
+there is no successful receipt and partial data may be lost. Ordinary
+read errors preserve earlier receipts and prevent later reads. Budget
+rejection occurs before reading. A successful return still requires
+scientific review; methods are not executed.
+
+The result binds the committed 14-file bundle, plan, and complete result
+with hashes. Python runs with isolated/no-site/no-bytecode flags; this
+is not a hostile-code sandbox, dependency/OS attestation or a guarantee
+of permission to redistribute data. Runtime attestation is not
+established. No persistent result storage or automatic collection is
+introduced. Synthetic committed reader fixtures exercise the execution
+path in QA; live provider execution is not part of CI.
