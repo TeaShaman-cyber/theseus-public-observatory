@@ -485,8 +485,9 @@ bounded by its original per-read timeout and current remaining budget.
 
 The clock contract assumes the same trusted Linux clock domain.
 The journal is not a portable time authority or protected against
-privileged manipulation. Pre-integration library journals have no
-budget table and are not migrated or resumed by this CLI. The mode
-without a journal retains the earlier transient behavior. No new
+privileged manipulation. Pre-integration library journals remain readable via the unbudgeted library
+API, but are not migrated or resumed by this CLI. Transient mode retains
+the previous 14-file capture and two-argument worker interface. A receipt
+returned after the durable deadline is rejected, including across suspend. No new
 provider calls were performed in QA; the pinned synthetic fixture
 counts calls across create/resume and rejects conflicting identities.

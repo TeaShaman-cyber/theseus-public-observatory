@@ -15,18 +15,16 @@ if __package__:
     from . import research_source as source
     from . import research_plan as plan
     from . import research_execute as executor
-    from . import research_journal as journal
 else:
     import research_source as source
     import research_plan as plan
     import research_execute as executor
-    import research_journal as journal
 
-RUN_PATHS = source.SOURCE_PATHS + (
+LEGACY_RUN_PATHS = source.SOURCE_PATHS + (
     "scripts/research_source.py",
     "scripts/research_run.py",
-    "scripts/research_journal.py",
 )
+RUN_PATHS = LEGACY_RUN_PATHS + ("scripts/research_journal.py",)
 MAX_READ_BYTES = 16 * 1024 * 1024
 MAX_REQUESTS = 32
 WALL_SECONDS = 120
@@ -136,7 +134,7 @@ def worker(raw, expected_limits, checkpoint=None):
             remaining = min(remaining, store.remaining())
         if remaining <= 0:
             raise TimeoutError("aggregate read deadline")
-        return child(
+        receipt = child(
             root,
             "import json; from scripts.research_execute import read_from_science_cli; "
             "print(json.dumps(read_from_science_cli(json.load(sys.stdin)),allow_nan=False))",
@@ -144,10 +142,17 @@ def worker(raw, expected_limits, checkpoint=None):
             min(READ_SECONDS, remaining),
             READ_OUTPUT,
         )
+        if store is not None and store.remaining() <= 0:
+            raise TimeoutError("durable read deadline elapsed")
+        return receipt
 
     if checkpoint is None:
         result = executor.execute(value, read)
     else:
+        if __package__:
+            from . import research_journal as journal
+        else:
+            import research_journal as journal
         identity = {
             "plan_sha256": compiled["plan_sha256"],
             "catalog_sha256": compiled["catalog_sha256"],
@@ -170,7 +175,11 @@ def run_bytes(root, revision, raw, *, journal_path=None, resume=False):
         raise ValueError("plan exceeds byte limit")
     if resume and journal_path is None:
         raise ValueError("resume requires journal path")
-    manifest, blobs = source.capture(root, revision, paths=RUN_PATHS)
+    manifest, blobs = source.capture(
+        root,
+        revision,
+        paths=RUN_PATHS if journal_path is not None else LEGACY_RUN_PATHS,
+    )
     checkpoint = (
         None
         if journal_path is None
@@ -187,10 +196,13 @@ def run_bytes(root, revision, raw, *, journal_path=None, resume=False):
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as handle:
                 handle.write(data)
+        worker_args = f"sys.stdin.buffer.read(),{limits()!r}"
+        if checkpoint is not None:
+            worker_args += f",{checkpoint!r}"
         result = child(
             snapshot,
             "import json; from scripts.research_run import worker; "
-            f"print(json.dumps(worker(sys.stdin.buffer.read(),{limits()!r},{checkpoint!r}),allow_nan=False))",
+            f"print(json.dumps(worker({worker_args}),allow_nan=False))",
             raw,
             WALL_SECONDS + 15,
             RUN_OUTPUT,

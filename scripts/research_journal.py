@@ -122,14 +122,20 @@ class Journal:
             expected = [(encode({"identity": identity, "ids": ids}),)]
             if self.db.execute("SELECT payload FROM identity").fetchall() != expected:
                 raise ValueError("journal identity/order mismatch")
-            records = self.db.execute("SELECT payload FROM budget").fetchall()
-            if len(records) != 1:
-                raise ValueError("invalid journal budget record")
-            self.budget = json.loads(
-                records[0][0],
-                object_pairs_hook=rp.unique_object,
-                parse_constant=rp.reject_constant,
-            )
+            has_budget = self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='budget'"
+            ).fetchone()
+            if has_budget:
+                records = self.db.execute("SELECT payload FROM budget").fetchall()
+                if len(records) != 1:
+                    raise ValueError("invalid journal budget record")
+                self.budget = json.loads(
+                    records[0][0],
+                    object_pairs_hook=rp.unique_object,
+                    parse_constant=rp.reject_constant,
+                )
+            else:
+                self.budget = None
             if self.budget is None:
                 if budget_seconds is not None:
                     raise ValueError("journal budget mismatch")

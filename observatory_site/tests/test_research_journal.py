@@ -268,3 +268,14 @@ class JournalTests(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             journal.Journal.open(self.path, self.identity, ["a", "b", "c"])
+
+    def test_legacy_budgetless_journal_remains_readable(self):
+        with journal.Journal.create(self.path, self.identity, ["a", "b", "c"]) as store:
+            store.db.execute("DROP TABLE budget")
+            store.db.commit()
+        with journal.Journal.open(self.path, self.identity, ["a", "b", "c"]) as store:
+            self.assertEqual(store.states(), [])
+        with self.assertRaises(ValueError):
+            journal.Journal.open(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+            )
