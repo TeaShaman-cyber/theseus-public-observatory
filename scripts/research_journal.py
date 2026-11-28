@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import time
 from pathlib import Path
 
 if __package__:
@@ -47,9 +48,21 @@ def validate_identity(identity, ids):
         raise ValueError("invalid selection order")
 
 
+def boot_clock():
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    if not re.fullmatch(r"[0-9a-f-]{36}", boot):
+        raise ValueError("boot identity unavailable")
+    return boot, time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+
+
 class Journal:
-    def __init__(self, path, identity, ids, *, create):
+    def __init__(self, path, identity, ids, *, create, budget_seconds=None):
         validate_identity(identity, ids)
+        if budget_seconds is not None and (
+            type(budget_seconds) is not int or not 1 <= budget_seconds <= 120
+        ):
+            raise ValueError("invalid journal budget")
+        self.budget = None
         self.path = Path(path)
         self.identity = dict(identity)
         self.ids = list(ids)
@@ -80,7 +93,18 @@ class Journal:
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.execute("PRAGMA journal_mode=DELETE")
             if create:
+                if budget_seconds is not None:
+                    boot, now = boot_clock()
+                    self.budget = {
+                        "boot": boot,
+                        "start_ns": now,
+                        "seconds": budget_seconds,
+                    }
                 with self.db:
+                    self.db.execute("CREATE TABLE budget (payload TEXT NOT NULL)")
+                    self.db.execute(
+                        "INSERT INTO budget VALUES (?)", (encode(self.budget),)
+                    )
                     self.db.execute("CREATE TABLE identity (payload TEXT NOT NULL)")
                     self.db.execute(
                         "CREATE TABLE events (seq INTEGER PRIMARY KEY, id TEXT NOT NULL, state TEXT NOT NULL, payload TEXT NOT NULL)"
@@ -98,18 +122,45 @@ class Journal:
             expected = [(encode({"identity": identity, "ids": ids}),)]
             if self.db.execute("SELECT payload FROM identity").fetchall() != expected:
                 raise ValueError("journal identity/order mismatch")
+            has_budget = self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='budget'"
+            ).fetchone()
+            if has_budget:
+                records = self.db.execute("SELECT payload FROM budget").fetchall()
+                if len(records) != 1:
+                    raise ValueError("invalid journal budget record")
+                self.budget = json.loads(
+                    records[0][0],
+                    object_pairs_hook=rp.unique_object,
+                    parse_constant=rp.reject_constant,
+                )
+            else:
+                self.budget = None
+            if self.budget is None:
+                if budget_seconds is not None:
+                    raise ValueError("journal budget mismatch")
+            elif (
+                type(self.budget) is not dict
+                or set(self.budget) != {"boot", "start_ns", "seconds"}
+                or type(self.budget["boot"]) is not str
+                or type(self.budget["start_ns"]) is not int
+                or self.budget["start_ns"] < 0
+                or type(self.budget["seconds"]) is not int
+                or self.budget["seconds"] != budget_seconds
+            ):
+                raise ValueError("journal budget mismatch")
             self.states()
         except BaseException:
             self.close()
             raise
 
     @classmethod
-    def create(cls, path, identity, ids):
-        return cls(path, identity, ids, create=True)
+    def create(cls, path, identity, ids, *, budget_seconds=None):
+        return cls(path, identity, ids, create=True, budget_seconds=budget_seconds)
 
     @classmethod
-    def open(cls, path, identity, ids):
-        return cls(path, identity, ids, create=False)
+    def open(cls, path, identity, ids, *, budget_seconds=None):
+        return cls(path, identity, ids, create=False, budget_seconds=budget_seconds)
 
     def __enter__(self):
         return self
@@ -174,6 +225,15 @@ class Journal:
                 (name, entry["state"], payload),
             )
 
+    def remaining(self):
+        if self.budget is None:
+            return float("inf")
+        boot, now = boot_clock()
+        start = self.budget["start_ns"]
+        if boot != self.budget["boot"] or now < start:
+            return 0
+        return max(0, self.budget["seconds"] - (now - start) / 1_000_000_000)
+
     def start(self, name):
         states = self.states()
         if (
@@ -225,6 +285,9 @@ def execute(value, reader, store):
         selections[len(inputs) :], compiled["reads"][len(inputs) :], strict=True
     ):
         if inputs and inputs[-1]["state"] != "received":
+            break
+        if store.remaining() <= 0:
+            status = "BUDGET_EXHAUSTED"
             break
         name = selection["id"]
         store.start(name)

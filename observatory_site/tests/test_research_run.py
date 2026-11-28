@@ -48,12 +48,14 @@ class RunTests(unittest.TestCase):
                 target = root / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(repo / rel, target)
+            counter = root / "calls"
             # Deliberately synthetic trusted test revision. No provider I/O.
             path = root / "scripts/science_read.py"
             with path.open("a") as f:
                 f.write(
                     "\ndef run(argv=None):\n"
                     "    import hashlib, json\n"
+                    f"    with open({str(counter)!r}, 'a') as log: log.write(argv[0] + '\\n')\n"
                     "    if argv[0] != 'nasa-omni-hourly': raise TimeoutError('synthetic failure')\n"
                     "    rows = [{'interval_start':'2023-02-10T00:00:00Z','interval_end':'2023-02-10T01:00:00Z','bz':0,'speed':None,'dst':1}]\n"
                     "    return dict(source=argv[0],route='remote-hapi',window={'start':argv[2],'end':argv[4]},rows=rows,slice_sha256=hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(',',':')).encode()).hexdigest(),coverage='partial',expected_rows=24,missing={'bz':23,'speed':24,'dst':23})\n"
@@ -92,6 +94,67 @@ class RunTests(unittest.TestCase):
             )
             self.assertEqual(blocked["result"]["status"], "BUDGET_REJECTED")
             self.assertEqual(blocked["result"]["inputs"], [])
+            # Simulate the older reviewed two-argument runner and 14-file bundle.
+            old_runner = root / "scripts/research_run.py"
+            with old_runner.open("a") as f:
+                f.write(
+                    "\n_original_worker=worker\ndef worker(raw, expected_limits): return _original_worker(raw, expected_limits)\n"
+                )
+            git("rm", "-q", "scripts/research_journal.py")
+            git("add", "scripts/research_run.py")
+            git(
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "-qm",
+                "legacy fixture",
+            )
+            old_rev = git("rev-parse", "HEAD").decode().strip()
+            # Use actual old runner source from the test checkout's first parent
+            # semantics: no journal imports needed in the transient mode.
+            legacy = runner.run_bytes(root, old_rev, json.dumps(value).encode())
+            self.assertEqual(legacy["result"]["status"], "READ_FAILED")
+            counter.unlink()
+            checkpoint = root / "checkpoint"
+            first = runner.run_bytes(
+                root, rev, json.dumps(value).encode(), journal_path=checkpoint
+            )
+            self.assertEqual(first["result"]["status"], "READ_FAILED")
+            self.assertEqual(first["result"]["source_sha256"], first["source_sha256"])
+            self.assertEqual(
+                counter.read_text().splitlines(),
+                ["nasa-omni-hourly", "schumann-nck-frequency"],
+            )
+            resumed = runner.run_bytes(
+                root,
+                rev,
+                json.dumps(value).encode(),
+                journal_path=checkpoint,
+                resume=True,
+            )
+            self.assertEqual(resumed, first)
+            self.assertEqual(
+                counter.read_text().splitlines(),
+                ["nasa-omni-hourly", "schumann-nck-frequency"],
+            )
+            with self.assertRaises(subprocess.CalledProcessError):
+                runner.run_bytes(
+                    root, rev, json.dumps(value).encode(), journal_path=checkpoint
+                )
+            with self.assertRaises(subprocess.CalledProcessError):
+                runner.run_bytes(
+                    root,
+                    rev,
+                    json.dumps({**value, "hypothesis": "changed"}).encode(),
+                    journal_path=checkpoint,
+                    resume=True,
+                )
+            self.assertEqual(
+                counter.read_text().splitlines(),
+                ["nasa-omni-hourly", "schumann-nck-frequency"],
+            )
 
     def test_child_timeout_and_output_cap(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -123,3 +186,32 @@ class RunTests(unittest.TestCase):
                     json.dumps(value).encode(),
                     {**runner.limits(), "logical_requests": 1},
                 )
+
+    def test_expired_inflight_receipt_is_not_accepted(self):
+        from scripts import research_journal as journal
+        from observatory_site.tests.test_research_execute import fixture
+
+        with tempfile.TemporaryDirectory() as temp:
+            checkpoint = {
+                "path": str(Path(temp) / "run"),
+                "resume": False,
+                "source_sha256": "a" * 64,
+            }
+            value = plan(selection("a", "nasa-omni-hourly"))
+            now = [0]
+
+            def fake_child(*args, **kwargs):
+                now[0] = 121_000_000_000
+                return fixture()
+
+            with (
+                patch.object(
+                    journal, "boot_clock", side_effect=lambda: ("boot-a", now[0])
+                ),
+                patch.object(runner, "child", side_effect=fake_child),
+            ):
+                result = runner.worker(
+                    json.dumps(value).encode(), runner.limits(), checkpoint
+                )
+            self.assertEqual(result["status"], "READ_FAILED")
+            self.assertEqual(result["inputs"][0]["state"], "read_failed")

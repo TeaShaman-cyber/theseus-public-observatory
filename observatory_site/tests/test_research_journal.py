@@ -195,3 +195,87 @@ class JournalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "retained receipt hash"):
                 journal.execute(self.value, reader, store)
         reader.assert_not_called()
+
+    def test_deadline_does_not_reset_on_resume(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            journal, "boot_clock", return_value=("boot-a", 10_000_000_000)
+        ):
+            with journal.Journal.create(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+            ) as store:
+                self.assertEqual(store.remaining(), 120)
+                store.start("a")
+                data = fixture()
+                store.finish(
+                    "a",
+                    {
+                        "id": "a",
+                        "state": "received",
+                        "receipt": data,
+                        "receipt_sha256": digest(data),
+                        "coverage": "partial",
+                    },
+                )
+        with patch.object(
+            journal, "boot_clock", return_value=("boot-a", 100_000_000_000)
+        ):
+            with journal.Journal.open(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+            ) as store:
+                self.assertEqual(store.remaining(), 30)
+        with patch.object(
+            journal, "boot_clock", return_value=("boot-a", 131_000_000_000)
+        ):
+            reader = Mock()
+            with journal.Journal.open(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+            ) as store:
+                result = journal.execute(self.value, reader, store)
+            reader.assert_not_called()
+            self.assertEqual(result["status"], "BUDGET_EXHAUSTED")
+            self.assertEqual(
+                [x["state"] for x in result["inputs"]],
+                ["received", "not_run", "not_run"],
+            )
+
+    def test_other_boot_or_rollback_cannot_grant_new_budget(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            journal, "boot_clock", return_value=("boot-a", 10_000_000_000)
+        ):
+            with journal.Journal.create(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+            ):
+                pass
+        for boot, now in [("boot-b", 11_000_000_000), ("boot-a", 9_000_000_000)]:
+            with patch.object(journal, "boot_clock", return_value=(boot, now)):
+                reader = Mock()
+                with journal.Journal.open(
+                    self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+                ) as store:
+                    self.assertEqual(store.remaining(), 0)
+                    self.assertEqual(
+                        journal.execute(self.value, reader, store)["status"],
+                        "BUDGET_EXHAUSTED",
+                    )
+                reader.assert_not_called()
+        with self.assertRaises(ValueError):
+            journal.Journal.open(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=121
+            )
+        with self.assertRaises(ValueError):
+            journal.Journal.open(self.path, self.identity, ["a", "b", "c"])
+
+    def test_legacy_budgetless_journal_remains_readable(self):
+        with journal.Journal.create(self.path, self.identity, ["a", "b", "c"]) as store:
+            store.db.execute("DROP TABLE budget")
+            store.db.commit()
+        with journal.Journal.open(self.path, self.identity, ["a", "b", "c"]) as store:
+            self.assertEqual(store.states(), [])
+        with self.assertRaises(ValueError):
+            journal.Journal.open(
+                self.path, self.identity, ["a", "b", "c"], budget_seconds=120
+            )

@@ -460,3 +460,34 @@ and source restrictions. SQLite durability assumes a functioning local disk
 and filesystem; this is not tamper-proof evidence against a privileged writer
 or recovery from disk loss. Synthetic process-exit tests exercise both sides
 of the committed receipt boundary.
+
+## Pinned execution with durable recovery (Linux)
+
+For a reviewed revision containing the journal integration, use an
+explicit new private local directory or resume the same journal:
+
+```sh
+python3 scripts/research_run.py --revision FULL_COMMIT --execute --journal /private/run-001 < plan.json
+python3 scripts/research_run.py --revision FULL_COMMIT --execute --resume /private/run-001 < plan.json
+```
+
+The caller chooses a trusted local parent directory outside public
+projections and owns retention. The captured bundle now includes
+the journal module (15 files). All-source reservation is checked before
+opening the journal; source, plan, catalog, selection order and budget
+must agree on resume. The original 120-second read budget starts at
+journal creation; elapsed Linux CLOCK_BOOTTIME includes downtime.
+A different boot or expired deadline permits no new reads.
+Only untouched selections may execute within the remaining budget;
+an ambiguous start or a terminal failure is never retried. A completed
+journal can be read back even after expiration. Each read is also
+bounded by its original per-read timeout and current remaining budget.
+
+The clock contract assumes the same trusted Linux clock domain.
+The journal is not a portable time authority or protected against
+privileged manipulation. Pre-integration library journals remain readable via the unbudgeted library
+API, but are not migrated or resumed by this CLI. Transient mode retains
+the previous 14-file capture and two-argument worker interface. A receipt
+returned after the durable deadline is rejected, including across suspend. No new
+provider calls were performed in QA; the pinned synthetic fixture
+counts calls across create/resume and rejects conflicting identities.
