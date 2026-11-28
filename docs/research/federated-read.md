@@ -430,3 +430,33 @@ of permission to redistribute data. Runtime attestation is not
 established. No persistent result storage or automatic collection is
 introduced. Synthetic committed reader fixtures exercise the execution
 path in QA; live provider execution is not part of CI.
+
+## Durable local checkpoint journal (library pilot)
+
+The journal uses Python's standard SQLite interface on a trusted local POSIX
+filesystem, with full synchronous commits, an exclusive advisory lock and a
+new private directory (0700). It retains an immutable identity consisting of
+plan, catalog and source-bundle digests and ordered selection IDs. The caller
+must supply the verified source-bundle identity; this library does not capture
+or attest executable code itself.
+
+Before each reader call, a start event is committed. Each terminal receipt is
+committed separately, before the next selection begins. Opening an existing
+journal checks identity and ordered transitions; execution also revalidates
+retained measurement receipts against the original selection and digest.
+A complete retained prefix is reused, not reread. A start without a terminal
+receipt is `INTERRUPTED_UNKNOWN`, and no further reads occur. Explicit read
+or receipt failure is terminal too. Only a prefix of received entries permits
+continuation into untouched selections. The journal never retries a started
+selection. A complete result still requires scientific review.
+
+This is a library pilot, not yet wired into the pinned execution CLI. Use
+`Journal.create(path, identity, ids)` or `Journal.open(path, identity, ids)`
+as a context manager, then `research_journal.execute(plan, reader, store)`.
+A caller must ensure the reader's time/transfer budget and runtime identity.
+No shared database service, data publication, scheduler, automatic cleanup,
+or retry policy is introduced. The directory owner is responsible for retention
+and source restrictions. SQLite durability assumes a functioning local disk
+and filesystem; this is not tamper-proof evidence against a privileged writer
+or recovery from disk loss. Synthetic process-exit tests exercise both sides
+of the committed receipt boundary.
