@@ -372,3 +372,30 @@ including source restrictions, separately. An accepted receipt is
 `INPUTS_REQUIRE_REVIEW`, not an analysis authorization or inference.
 No method text is executed. Synthetic tests cover all six reader routes;
 no live multi-source execution has been performed for this pilot.
+
+## Committed source bundle preflight
+
+```sh
+python3 scripts/research_source.py --revision "$(git rev-parse HEAD)" \
+  < experiments/research-plan/example.json
+```
+
+Use only a trusted, reviewed repository revision. This offline command
+captures an explicit allowlist of regular committed research compiler,
+executor and reader files, dependency declarations and the GFZ storage
+descriptor. It resolves a full SHA-1 commit and tree, ignores Git replace
+refs and reads the blobs rather than working-tree files. The manifest
+records each file's Git blob ID, length and SHA-256. Input is capped at
+64 KiB, committed bundle at 1 MiB, and the isolated preflight child at
+30 seconds. The child uses the captured code in a private temporary
+directory with Python isolated/no-site/no-bytecode flags. Captured bytes
+are checked again after preflight. The snapshot is removed on completion.
+
+The receipt binds the source manifest and compiled plan, reports the
+Python version, and explicitly states `execution: NOT_RUN` and
+`runtime_attestation: not_established`. This is not a sandbox for
+untrusted revisions, a signature, an attestation of the runtime or
+installed dependencies, a check of provider data, or evidence of actual
+scientific execution. No live read is triggered. A future execution
+entrypoint must bind actual input receipts and runtime/dependency identity
+to the same captured source, and enforce aggregate resource limits.
