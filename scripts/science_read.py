@@ -270,7 +270,7 @@ def validate_gfz(records, window):
     }
 
 
-def main():
+def run(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     sources = source_capabilities.catalog(FIELDS, MAX_BYTES, MAX_WINDOW_DAYS)
     p.add_argument("source", nargs="?", choices=sources)
@@ -286,7 +286,7 @@ def main():
     p.add_argument(
         "--bbox", type=float, nargs=4, metavar=("SOUTH", "NORTH", "WEST", "EAST")
     )
-    a = p.parse_args()
+    a = p.parse_args(argv)
     if a.catalog or a.describe:
         if any(
             value is not None
@@ -307,8 +307,7 @@ def main():
             result["sources"] = list(sources.values())
         else:
             result["source"] = sources[a.describe]
-        print(json.dumps(result, allow_nan=False))
-        return
+        return result
     if a.source is None or a.start is None or a.end is None:
         p.error("source, --start and --end required for reads")
     if (a.source == "wglc-daily-density") != (a.bbox is not None):
@@ -341,23 +340,19 @@ def main():
             result = read_gfz(w)
         else:
             p.error("source has no reader")
-    print(
-        json.dumps(
-            {
-                "window": {"start": w.start, "end": w.end},
-                "slice_sha256": hashlib.sha256(
-                    json.dumps(
-                        result["rows"],
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
-                    ).encode()
-                ).hexdigest(),
-                **result,
-            },
-            allow_nan=False,
-        )
-    )
+    return {
+        "window": {"start": w.start, "end": w.end},
+        "slice_sha256": hashlib.sha256(
+            json.dumps(
+                result["rows"], sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode()
+        ).hexdigest(),
+        **result,
+    }
+
+
+def main():
+    print(json.dumps(run(), allow_nan=False))
 
 
 if __name__ == "__main__":
