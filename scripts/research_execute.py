@@ -171,6 +171,26 @@ def check_receipt(receipt, selection, caps):
     return rp.digest(receipt)
 
 
+def attempt(selection, read, caps, reader):
+    """One read and receipt validation; no retries."""
+    entry = {"id": selection["id"]}
+    try:
+        receipt = copy.deepcopy(reader(list(read["argv"])))
+    except (Exception, SystemExit):
+        return {**entry, "state": "read_failed"}
+    try:
+        sha = check_receipt(receipt, selection, caps)
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        return {**entry, "state": "invalid_receipt"}
+    return {
+        **entry,
+        "state": "received",
+        "receipt": receipt,
+        "receipt_sha256": sha,
+        "coverage": receipt["coverage"],
+    }
+
+
 def execute(plan, reader):
     """Recompile and run each selection once via a caller-owned trusted reader.
 
@@ -187,30 +207,11 @@ def execute(plan, reader):
     for selection, read in zip(
         compiled["plan"]["selections"], compiled["reads"], strict=True
     ):
-        entry = {"id": selection["id"]}
         if failed:
-            entry["state"] = "not_run"
+            entry = {"id": selection["id"], "state": "not_run"}
         else:
-            try:
-                receipt = copy.deepcopy(reader(list(read["argv"])))
-            except (Exception, SystemExit):
-                entry["state"] = "read_failed"
-                failed = True
-            else:
-                try:
-                    sha = check_receipt(
-                        receipt, selection, catalog[selection["source"]]
-                    )
-                except (ValueError, TypeError, OverflowError, RecursionError):
-                    entry["state"] = "invalid_receipt"
-                    failed = True
-                else:
-                    entry.update(
-                        state="received",
-                        receipt=receipt,
-                        receipt_sha256=sha,
-                        coverage=receipt["coverage"],
-                    )
+            entry = attempt(selection, read, catalog[selection["source"]], reader)
+            failed = entry["state"] != "received"
         inputs.append(entry)
     return {
         "schema_version": 1,
