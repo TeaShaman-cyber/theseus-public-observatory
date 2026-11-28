@@ -1,23 +1,82 @@
-# TID research recovery checkpoint (issue #76)
+# TID research recovery checkpoint (#76)
 
-This is an archival experiment bundle, not a production estimator or a source-catalog admission. The scientific claims and dispositions remain in #13. Restore independently of the execution VM; do not treat historical simulated reports as measurements.
+Git is the recovery root; the execution VM is disposable. The original
+experiments are archived, not production estimators. Scientific dispositions
+remain in #13. Historical simulated reports are not measurements.
 
-## Recovery
+## Restore from Git
 
-- The [source manifest](source-manifest.json) pins the original six downloaded files, sizes, SHA-256 and provider identifiers. [Source receipts](sources/) describe inspected metadata and limitations. If refetching, verify each size and SHA-256; stop on mismatch, especially dynamic VizieR headers. Never silently replace evidence.
-- Exact private backup: Google Drive object `theseus-observatory-issue76-d45081b2099696ff.tar` (215685120 bytes, SHA-256 `d45081b2099696ffb6ad5756b56f8d8c4ed73185de03504732706efdcbe1a4f6`). Owner-only. Locate by exact filename or the SHA-256 custom app property via authorized Drive access; no VM path or private Drive ID is needed. Download, verify the archive digest, extract into a fresh private directory and verify each size/hash against `recovery-76/inventory.json`. The backup includes raw source bytes, C02/C03 receipts and SQLite journals, C04–C09 scripts/results, original peer attachments present on the VM, and v4. C10 was recovered separately from the attachment-local filesystem: Google Drive object `theseus-observatory-issue76-C10-supplement.zip`, 22406 bytes, SHA-256 `6bbd67159e16057e239b5a5d606d2535d4bec9086393ae686995a2fc14f9c0d7`, six verified members (original v3, two complete outputs/logs, crosscheck). Restore separately and verify its inventory.json. Both archive hashes verified by full Drive readback. No virtualenvs, credentials or raw private transcript are copied. C02/C03 source code can be restored from the pinned Git revision in their receipts.
-- Restore Python 3.12.3 with NumPy 2.2.6 using C04/requirements.lock; R01 parsing environment is recorded in the private archive. Run in a scratch copy (historical scripts write result.json in the working directory). Set OPENBLAS_NUM_THREADS=1. Run `python -m unittest test_pilot -v` in C04, `python -m unittest test_factorial -v` in C05 and `python -m unittest test_calibration -v` in C06. Execute pilot.py, factorial.py or calibration.py in each corresponding directory, compare results to result-sha256.json. Cross-platform raw floating-point byte parity is not guaranteed; the recorded environment is the reference. The private archive readback and fresh restore passed all 74 file hashes, 12 tests and a byte-identical C06 repeat.
+Clone the repository at the reviewed commit; work in this directory in a scratch
+copy (the historical programs write result.json in their working directory).
+Run `sha256sum -c SHA256SUMS`. The `cases/` directories preserve the original
+relative layout, including independent peer prototypes and failed comparisons.
+C04–C10 scripts and results are archived; duplicate byte-identical result-first
+files and local test/transport logs need not be restored. C02/C03 plans are
+included; their exact source commit is 88e1c57af12b31831a73f067d55df30339ac05e9.
+Complete magnetic response receipts and journals are not published because
+their redistribution terms are not established; see restricted-receipt-sha256.json
+and the optional private backup.
+
+Use Python 3.12.3, NumPy 2.2.6 (cases/C04.b5FuK6MQ/requirements.lock),
+OPENBLAS_NUM_THREADS=1. In a scratch copy:
+- cases/C04.b5FuK6MQ: python -m unittest test_pilot -v; python pilot.py
+- cases/C05.R1Uc0REY: python -m unittest test_factorial -v; python factorial.py
+- cases/C06.NVaSdXXU: python -m unittest test_calibration -v; python calibration.py
+
+Compare result.json with result-sha256.json. C06-repeat and C07–C09 retain
+their relative dependencies; C10 includes the attachment-local v3, outputs
+and crosscheck. Peer prototypes are historical research artifacts, not an
+admitted receipt implementation. Original v4 is in
+cases/recovery-76/peer/response_vector_receipt_v4.py. It reproduced C06 cascade
+metrics to 3.73e-14 and all 128 p-values. Cross-platform bit parity is not
+guaranteed; C10 only established strict same-runtime parity and rounded
+cross-runtime hashes.
+
+## Data
+
+[source-manifest.json](source-manifest.json) records exact source URLs,
+digests, sizes, storage locations, acquisition provenance and terms.
+The two GWOSC strain files, EPICA table, and both CDS/VizieR tables are
+stored as unmodified original bytes under sources/. Cite the original
+authors and data providers: LIGO Scientific Collaboration/GWOSC (CC BY 4.0),
+Jouzel et al. (2007), NOAA study 6080 DOI 10.25921/8t7e-z147,
+Murphy et al. (2003) DOI 10.1046/j.1365-8711.2003.06970.x and
+CDS/VizieR DOI 10.26093/cds/vizier.73450609. Provider terms remain applicable
+to these files, not the repository software license.
+
+Daya Bay v1.0.0 is already durably published at
+https://doi.org/10.5281/zenodo.17587229 (CC BY 4.0); do not duplicate 203 MB
+in Git history. Download the exact URL from the manifest and check size,
+SHA-256 and publisher MD5 before use. A changed or missing file is not an
+acceptable substitute. Cite the collaboration and DOI 10.1103/PhysRevLett.130.161802.
+R01–R03 receipts describe what was actually inspected. Historical exact
+DeepSeek selections remain UNKNOWN. No source admission is implied.
+
+The two verified private backup objects in the manifest are optional
+disaster-recovery copies (including restricted C02/C03 receipts); routine
+calibration and public-source restoration do not require Google Drive.
 
 ## Frozen conventions
 
-Original series: NumPy default_rng(SeedSequence([base,j,rep])), C04 base 20261128 (rep 0..15), C05 base 20261129 and C06 base 20261130 (rep 0..31); j=0 Gaussian white, 1 iid Student t(df=3), 2 truncated ARFIMA d=.3, 3 randomized binary cascade p=.7. Exact generators are in the archived scripts, not merely their labels.
+Original series: NumPy default_rng(SeedSequence([base,j,rep])), C04 base
+20261128 (rep 0..15), C05 base 20261129 and C06 base 20261130 (rep 0..31);
+j=0 Gaussian white, 1 iid Student t(df=3), 2 truncated ARFIMA d=.3,
+3 randomized binary cascade p=.7. Exact generators are in the scripts.
 
-C04 IAAFT seed [20261128,100,j,k] k=0..18; C05 single permutation [20261129,100,j,rep,n] where n is prefix length; C06 permutation [20261130,100,j,rep,k] k=0..38. C05 39-permutation extension is distinct from historical C05. All use frozen generator code and literal .3.
+C04 IAAFT seed [20261128,100,j,k] k=0..18; reconstruction [20261128,200].
+C05 single permutation [20261129,100,j,rep,n] where n is prefix length;
+C06 permutation [20261130,100,j,rep,k] k=0..38. C05 39-permutation
+extension is not historical C05. Cascade uses literal .3.
 
-Canonical C06 uses centered cumulative profile, two-end segmentation, quadratic QR direct residual projection, q=0 geometric limit, fixed scale grid, OLS log-log h(q), tau=q*h-1, np.gradient(tau,q,edge_order=2) on each selected grid, width np.ptp(alpha), signed endpoint delta_h. Interior central differences; second-order one-sided only at boundaries. Narrow width is 2*abs(delta_h), not independent evidence. Permutation p=(1+count(T_perm>=T_obs))/(B+1). Exchangeability, not physical mechanism.
-
-Original peer v4 (private backup SHA-256 3556a3562db5dce9cf95c28e72d84e88ae8837dd409abea2ea54daa791267d5d) replayed from restored bytes with C06, max observed metric error 3.73e-14, 128/128 p-values. No general receipt admission: config n_real, finite input guards, endian and surrogate hashes/counts remain separate issues. Peer source not publicly redistributed.
+Canonical C06 uses centered cumulative profile, two-end segmentation,
+quadratic QR direct residual projection, q=0 geometric limit, fixed scales,
+OLS log-log h(q), tau=q*h-1, np.gradient(tau,q,edge_order=2) on each selected
+grid, width np.ptp(alpha), signed endpoint delta_h. Central interior,
+second-order one-sided only at boundaries. Narrow width is 2*abs(delta_h),
+not independent evidence. Permutation p=(1+count(T_perm>=T_obs))/(B+1)
+tests exchangeability, not physical mechanism.
 
 ## Next work
 
-C11 Wavelet Leaders: separate predeclared qualification and control tests after recovery. GOES/IGETS acquisition remains unresolved. Use narrow issues for hypothesis cards; #13 holds existing scientific receipts. No exact historical selection is asserted for the recovered observations.
+C11 Wavelet Leaders: separate predeclared qualification and control tests.
+GOES/IGETS acquisition remains unresolved.

@@ -1,0 +1,174 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-11-28T21:24:14 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-11-28T21:24:14	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/345/609/table3&-out.max=unlimited	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_73450609
+#Name: J/MNRAS/345/609
+#Title: Variability of the fine-structure constant (Murphy+, 2003)
+#INFO	ivoid=ivo://cds.vizier/j/mnras/345/609	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/mnras/345/609	    IVOID of underlying data collection
+#INFO	creator=Murphy M.T.	    First author or institution
+#INFO	cites=bibcode:2003MNRAS.345..609M	    Article or Data origin sources
+#INFO	journal=MNRA	    Journal name
+#INFO	original_date=2003	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/MNRAS/345/609	    Dataset landing page
+#INFO	citation=doi:10.26093/cds/vizier.73450609	    Dataset identifier that can be used for citation
+#INFO	publication_date=2024-06-29	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	J_MNRAS_345_609_table3:
+#Name: J/MNRAS/345/609/table3
+#Title: The raw results from the {Chi}^2^ minimization procedure
+#Column	Sample	(A1)	[lhn] Sample (1)	[ucd=meta.id]
+#Column	QSO	(a9)	QSO name (HHMM+DDSS, B1950)	[ucd=meta.id;meta.main]
+#Column	zem	(F6.3)	Emission redshift	[ucd=src.redshift]
+#Column	zabs	(F8.5)	Nominal absorption redshift	[ucd=src.redshift]
+#Column	n_zabs	(A1)	[b] Note (2)	[ucd=meta.note]
+#Column	Trans	(a14)	Transition, with letters as defined in table2.dat (ID)	[ucd=meta.id;phys.atmol.transition]
+#Column	Dalpha/alpha	(F6.3)	{Delta}{alpha}/{alpha} ratio (3)	[ucd=stat.param]
+#Column	e_Dalpha/alpha	(F6.3)	rms uncertainty on Dalpha/alpha	[ucd=stat.error]
+#Column	n_Dalpha/alpha	(A1)	[*] *: systems included in the 'high-contrast' sample (4)	[ucd=meta.note]
+#Column	Simbad	(A6)	Simbad column added by the CDS	[ucd=meta.ref]
+#Column	_RA	(F8.4)	Right Ascension (J2000) from SIMBAD (not part of the original data)	[ucd=pos.eq.ra;meta.main]
+#Column	_DE	(F8.4)	Declination (J2000) from SIMBAD (not part of the original data)	[ucd=pos.eq.dec;meta.main]
+Sample	QSO	zem	zabs	n_zabs	Trans	Dalpha/alpha	e_Dalpha/alpha	n_Dalpha/alpha	Simbad	_RA	_DE
+ 	 	 	 	 	 	 	 	 	 	deg	deg
+-	---------	------	--------	-	--------------	------	------	-	------	--------	--------
+l	0002+0507	 1.900	 0.85118	 	bcnopqr       	-0.346	 1.279	 	Simbad	001.3342	+05.4030
+l	0117+2118	 1.490	 0.72913	 	abcqr         	 0.084	 1.297	 	Simbad	020.0719	+21.5629
+l	0117+2118	 1.490	 1.04790	 	bcnpr         	-0.223	 2.200	 	Simbad	020.0719	+21.5629
+l	0117+2118	 1.490	 1.32460	 	bcpqr         	 0.695	 0.803	 	Simbad	020.0719	+21.5629
+l	0117+2118	 1.490	 1.34280	 	cnpq          	-1.290	 0.948	 	Simbad	020.0719	+21.5629
+l	0420-0127	 0.915	 0.63308	 	abcr          	 4.211	 4.076	 	Simbad	065.8158	-01.3425
+l	0450-1312	 2.250	 1.17430	 	bnopr         	-3.070	 1.098	 	Simbad	073.0787	-13.0842
+l	0450-1312	 2.250	 1.22940	 	bcnpqr        	-1.472	 0.836	 	Simbad	073.0787	-13.0842
+l	0450-1312	 2.250	 1.23240	 	bcp           	 1.017	 2.752	 	Simbad	073.0787	-13.0842
+l	0454+0356	 1.340	 0.85929	 	acnoprq       	 0.405	 1.325	 	Simbad	074.1963	+04.0147
+l	0454+0356	 1.340	 1.15340	 	bcnqr         	-0.749	 1.782	 	Simbad	074.1963	+04.0147
+l	0823-2220	 0.910	 0.91059	 	bcnpqr        	-0.394	 0.609	 	Simbad	126.5066	-22.5076
+l	1148+3842	 1.300	 0.55339	 	bcqr          	-1.861	 1.716	 	Simbad	177.8725	+38.4313
+l	1206+4557	 1.160	 0.92741	 	bcnopqr       	-0.218	 1.389	 	Simbad	182.2417	+45.6765
+l	1213-0017	 2.690	 1.31960	 	abcnopqr      	-0.738	 0.760	 	Simbad	183.9575	-00.5756
+l	1213-0017	 2.690	 1.55410	 	bcnopqr       	-1.268	 0.892	 	Simbad	183.9575	-00.5756
+l	1222+2251	 2.050	 0.66802	 	bcnpr         	 0.067	 1.474	 	Simbad	186.3641	+22.5868
+l	1225+3145	 2.220	 1.79540	 	abcnopr       	-1.296	 1.049	 	Simbad	187.1040	+31.4771
+l	1248+4007	 1.030	 0.77292	 	bcnopqr       	 2.165	 1.191	 	Simbad	192.7013	+39.8609
+l	1248+4007	 1.030	 0.85452	 	bcnpqr        	-0.021	 1.268	 	Simbad	192.7013	+39.8609
+l	1254+0443	 1.020	 0.51934	 	abcqr         	-3.371	 3.247	 	Simbad	194.2498	+04.4595
+l	1254+0443	 1.020	 0.93426	 	bcnpqr        	 1.485	 1.908	 	Simbad	194.2498	+04.4595
+l	1317+2743	 1.010	 0.66004	 	bcnpqr        	 0.590	 1.515	 	Simbad	199.9843	+27.4689
+l	1421+3305	 1.910	 0.84324	 	bcnopqr       	 0.099	 0.847	 	Simbad	215.8586	+32.8723
+l	1421+3305	 1.910	 0.90301	 	bcnopqr       	-0.998	 1.783	 	Simbad	215.8586	+32.8723
+l	1421+3305	 1.910	 1.17260	 	bcnpr         	-2.844	 1.448	 	Simbad	215.8586	+32.8723
+l	1634+7037	 1.340	 0.99010	 	bcnpqr        	 1.094	 2.459	 	Simbad	248.6208	+70.5256
+h	0019-1522	 4.530	 3.43880	 	ghl           	 0.925	 3.958	 	Simbad	005.5333	-15.0939
+h	0100+1300	 2.680	 2.30950	 	efgjklmvw     	-3.941	 1.368	*	Simbad	015.7970	+13.2717
+h	0149+3335	 2.430	 2.14080	 	defghijklmstu 	-5.112	 2.118	*	Simbad	028.1441	+33.8425
+h	0201+3634	 2.490	 1.47610	 	cnoqr         	-0.647	 1.219	 	Simbad	031.2318	+36.8217
+h	0201+3634	 2.490	 1.95500	 	ehil          	 1.989	 1.048	*	Simbad	031.2318	+36.8217
+h	0201+3634	 2.490	 2.32400	 	deghl         	 0.758	 1.592	 	Simbad	031.2318	+36.8217
+h	0201+3634	 2.490	 2.45630	 	dgl           	-3.731	 2.285	 	Simbad	031.2318	+36.8217
+h	0201+3634	 2.490	 2.46280	 	ghiltu        	 0.572	 1.719	*	Simbad	031.2318	+36.8217
+h	0347-3819	 3.230	 3.02470	 	gl            	-2.795	 3.429	 	Simbad	057.4320	-38.1754
+h	0841+1256	 2.550	 2.37420	 	dghijtuvw     	 2.277	 3.816	*	Simbad	131.1008	+12.7633
+h	0841+1256	 2.550	 2.47610	 	dghijklmtu    	-4.304	 1.944	*	Simbad	131.1008	+12.7633
+h	1215+3322	 2.610	 1.99900	 	defghijlmtuvw 	 5.648	 3.131	*	Simbad	184.3862	+33.0942
+h	1759+7539	 3.050	 2.62530	 	eghklmstu     	-0.750	 1.387	*	Simbad	269.4437	+75.6544
+h	1759+7539	 3.050	 2.62530	b	dglmstu       	-0.492	 1.645	*	Simbad	269.4437	+75.6544
+h	2206-1958	 2.560	 0.94841	 	bcnpqr        	-3.659	 1.855	 	Simbad	332.2170	-19.7332
+h	2206-1958	 2.560	 1.01720	 	abcnopqr      	-0.322	 0.732	 	Simbad	332.2170	-19.7332
+h	2206-1958	 2.560	 1.92040	 	dghijklmstuvw 	 1.878	 0.702	*	Simbad	332.2170	-19.7332
+h	2230+0232	 2.150	 1.85850	 	dghjlnpstu    	-5.407	 1.179	*	Simbad	338.1470	+02.7986
+h	2230+0232	 2.150	 1.86400	 	ghijklmnostuvw	-0.998	 0.492	*	Simbad	338.1470	+02.7986
+h	2231-0015	 3.020	 2.06530	 	ghjklmtuvw    	-2.604	 1.015	*	Simbad	338.5375	+00.0005
+h	2348-1444	 2.940	 2.27940	 	ghl           	 1.346	 4.180	 	Simbad	357.8746	-14.4633
+h	2359-0216	 2.310	 2.09510	 	dghijklstuvw  	-0.068	 0.722	*	Simbad	000.4583	-01.9944
+h	2359-0216	 2.310	 2.15390	 	dfgl          	 4.346	 3.338	 	Simbad	000.4583	-01.9944
+n	0000-2620	 4.110	 1.43420	 	bcpr          	-1.256	 1.167	 	Simbad	000.8455	-26.0547
+n	0000-2620	 4.110	 3.38970	 	dglm          	-7.666	 3.231	 	Simbad	000.8455	-26.0547
+n	0002+0507	 1.900	 0.59137	 	bcnpqr        	-3.100	 2.428	 	Simbad	001.3342	+05.4030
+n	0002+0507	 1.900	 0.85118	 	efnopqr       	 0.494	 1.021	 	Simbad	001.3342	+05.4030
+n	0055-2659	 3.660	 1.26790	 	abcpqr        	 1.669	 2.745	 	Simbad	014.4917	-26.7208
+n	0055-2659	 3.660	 1.31920	 	bcpqr         	-2.642	 2.457	 	Simbad	014.4917	-26.7208
+n	0055-2659	 3.660	 1.53370	 	abcnopqr      	-1.319	 1.072	 	Simbad	014.4917	-26.7208
+n	0058+0155	 1.960	 0.61256	 	bcnopqr       	 0.374	 1.189	 	Simbad	015.2257	+02.1935
+n	0058+0155	 1.960	 0.72508	 	bcnpqr        	-2.637	 3.522	 	Simbad	015.2257	+02.1935
+n	0119-0437	 1.950	 0.65741	 	bcnopqr       	 7.123	 4.599	 	Simbad	020.6162	-04.3576
+n	0153+7427	 2.330	 0.74550	 	bcnpqr        	-2.168	 0.778	 	Simbad	029.3957	+74.7120
+n	0207+0503	 4.190	 3.66630	 	dgl           	-0.748	 3.468	 	Simbad	032.4362	+05.2870
+n	0216+0803	 2.990	 1.76800	 	eflnopqr      	 0.044	 1.235	 	Simbad	034.7389	+08.2911
+n	0237-2321	 2.230	 1.36500	 	deghlnop      	-0.197	 0.565	 	Simbad	040.0341	-23.1544
+n	0241-0146	 4.040	 2.09940	 	dnop          	-0.739	 2.675	 	Simbad	041.0075	-01.5672
+n	0302-2223	 1.410	 1.00920	 	abcnopqr      	-0.189	 1.008	 	Simbad	046.2077	-22.1978
+n	0449-1325	 3.090	 1.26670	 	abcnopq       	-1.212	 1.430	 	Simbad	072.9275	-13.3425
+n	0528-2505	 2.770	 0.94398	 	bcr           	 0.759	 2.335	 	Simbad	082.5332	-25.0583
+n	0528-2505	 2.770	 2.14060	 	dghijklnpstu  	-0.853	 0.880	*	Simbad	082.5332	-25.0583
+n	0528-2505	 2.770	 2.81140	 	defgijklmstuvw	 0.850	 0.846	*	Simbad	082.5332	-25.0583
+n	0636+6801	 3.170	 1.29380	 	bcpqr         	-1.392	 0.623	 	Simbad	100.5177	+67.9766
+n	0741+4741	 3.210	 1.61120	 	abcnpq        	-1.299	 1.726	 	Simbad	116.3407	+47.5767
+n	0741+4741	 3.210	 3.01730	 	dghl          	 0.794	 1.796	 	Simbad	116.3407	+47.5767
+n	0757+5218	 3.240	 2.60210	 	defl          	-1.396	 1.955	 	Simbad	120.3242	+52.1763
+n	0757+5218	 3.240	 2.86770	 	dgl           	 3.837	 3.288	 	Simbad	120.3242	+52.1763
+n	0841+1256	 2.550	 1.09810	 	bnopr         	-3.589	 1.203	 	Simbad	131.1008	+12.7633
+n	0841+1256	 2.550	 1.13140	 	abcnpqr       	 0.562	 0.787	 	Simbad	131.1008	+12.7633
+n	0841+1256	 2.550	 1.21890	 	abcnopqrvw    	-0.522	 0.542	 	Simbad	131.1008	+12.7633
+n	0841+1256	 2.550	 2.37420	 	deghijknqrtuvw	 1.435	 1.227	*	Simbad	131.1008	+12.7633
+n	0930+2858	 3.420	 3.23510	 	dgl           	 0.867	 1.777	 	Simbad	143.4054	+28.7590
+n	0940-1050	 3.050	 1.05980	 	abcnpqr       	-0.453	 1.572	 	Simbad	145.7229	-11.0739
+n	0956+1217	 3.310	 2.31030	 	defl          	-2.161	 5.977	 	Simbad	149.7176	+12.0460
+n	1009+2956	 2.620	 1.11170	 	bcnpqr        	-5.461	 2.518	 	Simbad	152.9817	+29.6949
+n	1011+4315	 3.100	 1.41620	 	bcnopqr       	-0.892	 0.552	 	Simbad	153.6966	+43.0084
+n	1011+4315	 3.100	 2.95870	 	deghlmsu      	 2.475	 1.706	*	Simbad	153.6966	+43.0084
+n	1055+4611	 4.120	 3.31720	 	dgl           	 2.706	 5.677	 	Simbad	164.4850	+45.9311
+n	1107+4847	 2.970	 0.80757	 	abcpq         	 1.199	 1.222	 	Simbad	167.6605	+48.5210
+n	1107+4847	 2.970	 0.86182	 	abcqr         	-2.030	 1.632	 	Simbad	167.6605	+48.5210
+n	1107+4847	 2.970	 1.01580	 	abcp          	-2.086	 0.934	 	Simbad	167.6605	+48.5210
+n	1132+2243	 2.880	 2.10530	 	defgl         	 6.323	 3.622	 	Simbad	173.7838	+22.4543
+n	1202-0725	 4.700	 1.75490	 	bcqr          	-1.465	 2.182	 	Simbad	181.3463	-07.7090
+n	1206+4557	 1.160	 0.92741	 	abcnopqr      	-0.275	 0.776	 	Simbad	182.2417	+45.6765
+n	1223+1753	 2.940	 2.46530	 	hijkmsuvw     	 1.635	 1.919	 	Simbad	186.5301	+17.6136
+n	1223+1753	 2.940	 2.55770	 	dglnp         	 0.546	 1.199	 	Simbad	186.5301	+17.6136
+n	1225+3145	 2.220	 1.79540	 	defghl        	 1.352	 1.388	 	Simbad	187.1040	+31.4771
+n	1244+3142	 2.950	 0.85048	 	bcpr          	-6.897	 7.012	 	Simbad	191.8100	+31.4447
+n	1244+3142	 2.950	 2.75040	 	dgl           	 2.414	 4.110	 	Simbad	191.8100	+31.4447
+n	1307+4617	 2.130	 0.22909	 	abcr          	 2.551	 5.392	 	Simbad	197.5484	+46.0234
+n	1337+1121	 2.970	 2.79550	 	dhl           	 4.103	 8.538	 	Simbad	205.0108	+11.1083
+n	1425+6039	 3.200	 2.76980	 	dgl           	-0.688	 1.843	 	Simbad	216.7340	+60.4307
+n	1425+6039	 3.200	 2.82680	 	dgl           	 0.433	 0.827	 	Simbad	216.7340	+60.4307
+n	1437+3007	 3.000	 1.22590	 	abcnopqr      	 0.308	 1.460	 	Simbad	219.8014	+29.9134
+n	1442+2931	 2.760	 2.43890	 	dgl           	-0.882	 1.473	 	Simbad	221.2231	+29.3181
+n	1549+1919	 2.830	 1.14250	 	cfnpqr        	-0.076	 0.671	 	Simbad	237.9683	+19.1842
+n	1549+1919	 2.830	 1.34220	 	nopq          	-0.740	 1.232	 	Simbad	237.9683	+19.1842
+n	1549+1919	 2.830	 1.80240	 	def           	-3.050	 2.473	 	Simbad	237.9683	+19.1842
+n	1626+6433	 2.320	 0.58596	 	bcr           	-1.977	 4.529	 	Simbad	246.6903	+64.4486
+n	1626+6433	 2.320	 2.11020	 	defgl         	-0.705	 1.068	 	Simbad	246.6903	+64.4486
+n	1634+7037	 1.340	 0.99010	 	abcdnopqr     	-2.194	 1.343	 	Simbad	248.6208	+70.5256
+n	1850+4015	 2.120	 1.99000	 	ghijklmnopqrvw	-1.663	 0.859	*	Simbad	283.1266	+40.3185
+n	1946+7658	 3.020	 1.73850	 	efhijmntu     	-0.212	 1.857	 	Simbad	296.2292	+77.0978
+n	1946+7658	 3.020	 2.84330	 	dgl           	-4.743	 1.289	 	Simbad	296.2292	+77.0978
+n	2145+0643	 1.000	 0.79026	 	bcnopqr       	 0.087	 0.589	 	Simbad	327.0227	+06.9607
+n	2206-1958	 2.560	 1.01720	 	abcqr         	 1.354	 0.883	 	Simbad	332.2170	-19.7332
+n	2206-1958	 2.560	 2.07620	 	dl            	 1.429	 3.022	 	Simbad	332.2170	-19.7332
+n	2231-0015	 3.020	 1.21280	 	abcopqr       	 1.223	 1.465	 	Simbad	338.5375	+00.0005
+n	2231-0015	 3.020	 2.06530	 	efghijklmstuvw	 1.707	 1.249	*	Simbad	338.5375	+00.0005
+n	2231-0015	 3.020	 2.65320	 	dglstu        	-3.348	 1.904	*	Simbad	338.5375	+00.0005
+n	2233+1310	 3.300	 2.54800	 	dgl           	 2.942	 5.207	 	Simbad	339.0801	+13.4382
+n	2233+1310	 3.300	 2.55480	 	defgl         	 1.732	 6.349	 	Simbad	339.0801	+13.4382
+n	2233+1310	 3.300	 3.15130	 	dgl           	-4.005	 3.301	 	Simbad	339.0801	+13.4382
+n	2343+1232	 2.520	 0.73117	 	abcoqr        	-1.211	 0.975	 	Simbad	        	
+n	2343+1232	 2.520	 1.58990	 	acdefgqr      	 0.453	 1.187	 	Simbad	        	
+n	2343+1232	 2.520	 2.17110	 	cdefnp        	-0.961	 1.295	 	Simbad	        	
+n	2343+1232	 2.520	 2.43000	 	dgijklnqrstuvw	-1.224	 0.389	*	Simbad	        	
+n	2344+1228	 2.770	 1.04650	 	abcinopqr     	-0.747	 1.530	 	Simbad	356.6367	+12.7611
+n	2344+1228	 2.770	 1.11610	 	abcopqr       	 0.009	 1.963	 	Simbad	356.6367	+12.7611
+n	2344+1228	 2.770	 2.53780	 	dgl           	-3.205	 2.094	 	Simbad	356.6367	+12.7611
+

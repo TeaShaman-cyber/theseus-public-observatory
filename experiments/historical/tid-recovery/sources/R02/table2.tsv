@@ -1,0 +1,88 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-11-28T21:24:14 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-11-28T21:24:14	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/345/609/table2&-out.max=unlimited	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_73450609
+#Name: J/MNRAS/345/609
+#Title: Variability of the fine-structure constant (Murphy+, 2003)
+#INFO	ivoid=ivo://cds.vizier/j/mnras/345/609	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/mnras/345/609	    IVOID of underlying data collection
+#INFO	creator=Murphy M.T.	    First author or institution
+#INFO	cites=bibcode:2003MNRAS.345..609M	    Article or Data origin sources
+#INFO	journal=MNRA	    Journal name
+#INFO	original_date=2003	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/MNRAS/345/609	    Dataset landing page
+#INFO	citation=doi:10.26093/cds/vizier.73450609	    Dataset identifier that can be used for citation
+#INFO	publication_date=2024-06-29	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	J_MNRAS_345_609_table2:
+#Name: J/MNRAS/345/609/table2
+#Title: Atomic data for the MM transitions in our analysis.
+#Column	Ion	(a6)	Ion (1)	[ucd=phys.atmol.ionization]
+#Column	A	(F5.2)	? Mass number	[ucd=phys.atmol.weight]
+#Column	lambda0	(F10.5)	Laboratory wavelength	[ucd=em.wl;phys.atmol.transition]
+#Column	e_lambda0	(I2)	? rms uncertainty on lamba0	[ucd=stat.error]
+#Column	Ground	(a21)	Ground state	[ucd=phys.atmol.configuration]
+#Column	Upper	(a24)	Upper state	[ucd=phys.atmol.configuration]
+#Column	ID	(A1)	Identification letter for the transition, used in table3.dat	[ucd=meta.id]
+#Column	RS	(F5.2)	? Relative strength of the isotopic or hyperfine components (3)	[ucd=spect.line.intensity;arith.ratio]
+Ion	A	lambda0	e_lambda0	Ground	Upper	ID	RS
+ 	 	0.1nm	10-6nm	 	 	 	
+------	-----	----------	--	---------------------	------------------------	-	-----
+Mg I  	24.32	2852.96310	 8	3s^2^ ^1^S_0_        	3s3p^1^P_1_             	a	 1.81
+Mg I  	26.00	2852.95977	  	                     	                        	 	11.00
+Mg I  	25.00	2852.96316	  	                     	                        	 	10.00
+Mg I  	24.00	2852.96359	  	                     	                        	 	79.00
+Mg II 	24.32	2796.35430	20	3s ^2^S_1/2_         	3p ^2^P_3/2_            	b	
+Mg II 	26.00	2796.34730	  	                     	                        	 	11.00
+Mg II 	25.00	2796.34920	  	                     	                        	 	 5.80
+Mg II 	25.00	2796.35390	  	                     	                        	 	 4.20
+Mg II 	24.00	2796.35530	  	                     	                        	 	79.00
+Mg II 	     	2803.53150	20	                     	3p ^2^P_1/2_            	c	
+Mg II 	26.00	2803.52440	  	                     	                        	 	11.00
+Mg II 	25.00	2803.52580	  	                     	                        	 	 3.00
+Mg II 	25.00	2803.52660	  	                     	                        	 	 2.80
+Mg II 	25.00	2803.53050	  	                     	                        	 	 1.50
+Mg II 	25.00	2803.53130	  	                     	                        	 	 2.70
+Mg II 	24.00	2803.53240	  	                     	                        	 	79.00
+Al II 	27.00	1670.78870	10	3s^2^ ^1^S_0_        	3s3p ^1^P_1_            	d	
+Al III	27.00	1854.71841	 3	3s ^2^S_1/2_         	3p ^2^P_3/2_            	e	
+Al III	     	1854.70910	 3	                     	                        	 	41.70
+Al III	     	1854.72483	 2	                     	                        	 	58.30
+Al III	     	1862.79126	 7	                     	3p ^2^P_1/2_            	f	
+Al III	     	1862.78046	 5	                     	                        	 	41.70
+Al III	     	1862.79871	 4	                     	                        	 	58.30
+Si II 	28.11	1526.70709	 2	3s^2^3p ^2^P^o^_1/2_ 	3s^2^4s ^2^S_1/2_       	g	
+Si II 	30.00	1526.70400	  	                     	                        	 	 3.10
+Si II 	29.00	1526.70550	  	                     	                        	 	 4.70
+Si II 	28.00	1526.70730	  	                     	                        	 	92.20
+Si II 	     	1808.01301	 1	                     	3s3p^2^ ^2^D_3/2_       	h	
+Si II 	30.00	1808.00940	  	                     	                        	 	 3.10
+Si II 	29.00	1808.01130	  	                     	                        	 	 4.70
+Si II 	28.00	1808.01320	  	                     	                        	 	92.20
+Cr II 	52.06	2056.25693	 8	3d^5  6^S_5/2_       	3d^4^4p ^6^P^o^_7/2_    	i	
+Cr II 	     	2062.23610	 8	                     	3d^4^4p ^6^P^o^_5/2_    	j	
+Cr II 	     	2066.16403	 8	                     	3d^4^4p ^6^P^o^_3/2_    	k	
+Fe II 	55.91	1608.45080	 8	3d^6^4s a ^6^ D_9/2_ 	3d^5^4s4p y ^6^P^o^_7/2_	l	
+Fe II 	     	1611.20034	 8	                     	3d^6^4p y^4^ F^o^_7/2_  	m	
+Fe II 	     	2344.21300	10	                     	3d^6^4p z^6^ P^o^_7/2_  	n	
+Fe II 	     	2374.46030	10	                     	3d^6^4p z^6^ F^o^_9/2_  	o	
+Fe II 	     	2382.76420	10	                     	3d^6^4p z^6^ F^o^_11/2_ 	p	
+Fe II 	     	2586.64960	10	                     	3d^6^4p z^6^ D^o^_7/2_  	q	
+Fe II 	     	2600.17250	10	                     	3d^6^4p z^6^ D^o^_9/2_  	r	
+Ni II 	58.76	1709.60420	10	3d^9^ ^2^D_5/2_      	3d^8^4p z^2^ F^o^_5/2_  	s	
+Ni II 	     	1741.55310	10	                     	3d^8^4p z^2^ D^o^_5/2_  	t	
+Ni II 	     	1751.91570	10	                     	3d^8^4p z^2^ F^o^_7/2_  	u	
+Zn II 	65.47	2026.13709	 8	3d^10^4s ^2^S_1/2_   	3d^10^4p ^2^P^o^_3/2_   	v	
+Zn II 	     	2062.66045	 9	                     	3d^10^4p ^2^P^o^_1/2_   	w	
+
