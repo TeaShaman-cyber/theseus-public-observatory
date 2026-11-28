@@ -16,11 +16,13 @@ from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, build_opener
 
 if __package__:
+    from . import source_capabilities
     from .wglc_read import Selection, read_wglc
     from .sierra_read import read_sierra
     from .schumann_read import read_nck
     from .magnetic_read import QUALITIES, STATIONS, read_magnetic
 else:
+    import source_capabilities
     from wglc_read import Selection, read_wglc
     from sierra_read import read_sierra
     from schumann_read import read_nck
@@ -36,6 +38,7 @@ FIELDS = {
 ROOT = Path(__file__).resolve().parents[1]
 HOUR = timedelta(hours=1)
 MAX_BYTES = 2 * 1024 * 1024
+MAX_WINDOW_DAYS = 31
 
 
 def iso(t):
@@ -57,7 +60,7 @@ class Window:
                 or t.microsecond
             ):
                 raise ValueError("UTC whole-hour bounds required")
-        if not timedelta(0) < self.stop - self.begin <= timedelta(days=31):
+        if not timedelta(0) < self.stop - self.begin <= timedelta(days=MAX_WINDOW_DAYS):
             raise ValueError("window must be positive and at most 31 days")
 
     @property
@@ -269,19 +272,13 @@ def validate_gfz(records, window):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument(
-        "source",
-        choices=[
-            "nasa-omni-hourly",
-            "gfz-kp-ap",
-            "intermagnet-minute",
-            "schumann-nck-frequency",
-            "schumann-sierra-nevada",
-            "wglc-daily-density",
-        ],
-    )
-    p.add_argument("--start", required=True)
-    p.add_argument("--end", required=True)
+    sources = source_capabilities.catalog(FIELDS, MAX_BYTES, MAX_WINDOW_DAYS)
+    p.add_argument("source", nargs="?", choices=sources)
+    discovery = p.add_mutually_exclusive_group()
+    discovery.add_argument("--catalog", action="store_true")
+    discovery.add_argument("--describe", choices=sources)
+    p.add_argument("--start")
+    p.add_argument("--end")
     p.add_argument("--fields", nargs="+", choices=list(FIELDS))
     p.add_argument("--station", choices=STATIONS)
     p.add_argument("--quality", choices=QUALITIES)
@@ -290,6 +287,30 @@ def main():
         "--bbox", type=float, nargs=4, metavar=("SOUTH", "NORTH", "WEST", "EAST")
     )
     a = p.parse_args()
+    if a.catalog or a.describe:
+        if any(
+            value is not None
+            for value in (
+                a.source,
+                a.start,
+                a.end,
+                a.fields,
+                a.station,
+                a.quality,
+                a.sensor,
+                a.bbox,
+            )
+        ):
+            p.error("discovery cannot be combined with read arguments")
+        result = {"schema_version": 1, "availability": "not_checked"}
+        if a.catalog:
+            result["sources"] = list(sources.values())
+        else:
+            result["source"] = sources[a.describe]
+        print(json.dumps(result, allow_nan=False))
+        return
+    if a.source is None or a.start is None or a.end is None:
+        p.error("source, --start and --end required for reads")
     if (a.source == "wglc-daily-density") != (a.bbox is not None):
         p.error("--bbox required only for WGLC")
     if a.source == "schumann-sierra-nevada" and a.sensor is None:
@@ -314,12 +335,12 @@ def main():
             result = read_sierra(w.begin, w.stop, a.sensor)
         elif a.source == "schumann-nck-frequency":
             result = read_nck(w.begin, w.stop)
+        elif a.source == "nasa-omni-hourly":
+            result = read_omni(w, a.fields or list(FIELDS))
+        elif a.source == "gfz-kp-ap":
+            result = read_gfz(w)
         else:
-            result = (
-                read_omni(w, a.fields or list(FIELDS))
-                if a.source == "nasa-omni-hourly"
-                else read_gfz(w)
-            )
+            p.error("source has no reader")
     print(
         json.dumps(
             {

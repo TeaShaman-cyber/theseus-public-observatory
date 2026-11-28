@@ -269,3 +269,36 @@ Coverage is partial when an expected interval is absent. GFZ counts only
 fully contained definitive three-hour slots. CLI regression tests cover
 all six source routes with synthetic boundary responses, invalid options,
 window validation, canonical selection digest and failure without fallback.
+
+## Offline agent discovery
+
+The existing science CLI provides a machine-readable, versioned description
+of its six implemented read routes. These commands do not contact providers,
+open storage, read data or require optional HDF5 dependencies:
+
+```sh
+python3 scripts/science_read.py --catalog
+python3 scripts/science_read.py --describe intermagnet-minute
+```
+
+Schema version 1 returns `availability: not_checked` and each source has
+`coverage: unknown`. `archive_bounds` describes admitted selection limits,
+not continuous coverage, and uses a half-open interval. Null means the
+property is not established by the catalog, not unlimited or zero.
+`max_window_hours` is the upper bound of a CLI selection; calendar-month,
+archive and alignment constraints also apply. `max_response_bytes` is the
+accepted size of an individual response, not total network consumption.
+`max_transfer_bytes` is the configured aggregate range-reader budget.
+`max_requests` describes logical reader requests, not a measured network
+request count. A null GFZ transfer budget is not an assurance of bounded
+network consumption. Field values identify units where established; null
+units are not an assertion of dimensionlessness. Options are CLI names
+without the leading double hyphen. No redistribution rights are inferred
+from public access.
+
+Discovery is distinct from reading: do not mix discovery and read options.
+A successful catalog response proves the local interface is configured,
+not that credentials, remote sources, coverage or data quality are live.
+Use the actual bounded read and inspect the existing coverage and selection
+digest before planning an analysis. No new source, service or browser
+dependency is introduced.

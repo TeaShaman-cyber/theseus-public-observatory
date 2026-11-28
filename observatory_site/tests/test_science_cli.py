@@ -148,3 +148,99 @@ class CliTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cli.main()
             reader.assert_not_called()
+
+
+class DiscoveryTests(unittest.TestCase):
+    def invoke(self, *args):
+        with (
+            patch("sys.argv", ["science_read.py", *args]),
+            patch(
+                "urllib.request.OpenerDirector.open",
+                side_effect=AssertionError("network called"),
+            ),
+            patch.object(cli, "read_gfz", side_effect=AssertionError("storage called")),
+            redirect_stdout(io.StringIO()) as out,
+        ):
+            cli.main()
+        return json.loads(out.getvalue())
+
+    def test_catalog_describes_exactly_existing_reader_routes_without_network(self):
+        result = self.invoke("--catalog")
+        self.assertEqual(result["schema_version"], 1)
+        self.assertEqual(result["availability"], "not_checked")
+        entries = {s["id"]: s for s in result["sources"]}
+        self.assertEqual(len(result["sources"]), 6)
+        self.assertEqual(
+            set(entries),
+            {
+                "nasa-omni-hourly",
+                "gfz-kp-ap",
+                "intermagnet-minute",
+                "schumann-nck-frequency",
+                "schumann-sierra-nevada",
+                "wglc-daily-density",
+            },
+        )
+        for source, entry in entries.items():
+            with self.subTest(source=source):
+                self.assertEqual(entry["coverage"], "unknown")
+                self.assertEqual(self.invoke("--describe", source)["source"], entry)
+                self.assertTrue(entry["fields"])
+                self.assertTrue(entry["time_semantics"])
+                self.assertTrue(entry["access"])
+                self.assertTrue(entry["redistribution"])
+
+    def test_catalog_preserves_constraints_and_scientific_distinctions(self):
+        entries = {s["id"]: s for s in self.invoke("--catalog")["sources"]}
+        omni = entries["nasa-omni-hourly"]
+        self.assertEqual(omni["fields"], {k: v[2] for k, v in cli.FIELDS.items()})
+        self.assertEqual(omni["max_window_hours"], 31 * 24)
+        self.assertEqual(omni["max_response_bytes"], cli.MAX_BYTES)
+        gfz = entries["gfz-kp-ap"]
+        self.assertEqual(gfz["quality"], ["definitive"])
+        self.assertIsNone(gfz["max_transfer_bytes"])
+        self.assertEqual(gfz["access"], "authorized-private-storage")
+        mag = entries["intermagnet-minute"]
+        self.assertEqual(mag["max_window_hours"], 24)
+        self.assertEqual(mag["options"]["station"]["choices"], list(cli.STATIONS))
+        self.assertEqual(mag["options"]["quality"]["default"], "definitive")
+        nck = entries["schumann-nck-frequency"]
+        self.assertEqual(
+            nck["archive_bounds"], {"start": START, "end": "2023-02-21T00:00:00Z"}
+        )
+        sierra = entries["schumann-sierra-nevada"]
+        self.assertTrue(sierra["single_calendar_month"])
+        self.assertEqual(sierra["options"]["sensor"]["choices"], [0, 1])
+        self.assertIsNone(sierra["fields"]["peak1"])
+        wglc = entries["wglc-daily-density"]
+        self.assertEqual(wglc["boundary_alignment"], "UTC-day")
+        self.assertEqual(wglc["options"]["bbox"]["max_span_degrees"], 10)
+        self.assertIn("internal", wglc["redistribution"])
+
+    def test_discovery_rejects_mixed_read_arguments_and_unknown_source(self):
+        for args in [
+            ["--catalog", "--describe", "gfz-kp-ap"],
+            ["--catalog", "gfz-kp-ap"],
+            ["--catalog", "--start", START],
+            ["--describe", "gfz-kp-ap", "--station", "irt"],
+            ["--describe", "unknown"],
+            ["gfz-kp-ap"],
+        ]:
+            with self.subTest(args=args), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as error:
+                    self.invoke(*args)
+                self.assertEqual(error.exception.code, 2)
+
+    def test_new_catalog_entry_cannot_silently_fall_back_to_gfz(self):
+        original = cli.source_capabilities.catalog
+
+        def expanded(*args):
+            return {**original(*args), "unimplemented": {"id": "unimplemented"}}
+
+        with (
+            patch.object(cli.source_capabilities, "catalog", side_effect=expanded),
+            redirect_stderr(io.StringIO()),
+        ):
+            with self.assertRaises(SystemExit) as error:
+                self.invoke("unimplemented", "--start", START, "--end", END)
+            self.assertEqual(error.exception.code, 2)
