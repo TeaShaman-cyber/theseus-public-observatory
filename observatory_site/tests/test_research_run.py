@@ -48,12 +48,14 @@ class RunTests(unittest.TestCase):
                 target = root / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(repo / rel, target)
+            counter = root / "calls"
             # Deliberately synthetic trusted test revision. No provider I/O.
             path = root / "scripts/science_read.py"
             with path.open("a") as f:
                 f.write(
                     "\ndef run(argv=None):\n"
                     "    import hashlib, json\n"
+                    f"    with open({str(counter)!r}, 'a') as log: log.write(argv[0] + '\\n')\n"
                     "    if argv[0] != 'nasa-omni-hourly': raise TimeoutError('synthetic failure')\n"
                     "    rows = [{'interval_start':'2023-02-10T00:00:00Z','interval_end':'2023-02-10T01:00:00Z','bz':0,'speed':None,'dst':1}]\n"
                     "    return dict(source=argv[0],route='remote-hapi',window={'start':argv[2],'end':argv[4]},rows=rows,slice_sha256=hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(',',':')).encode()).hexdigest(),coverage='partial',expected_rows=24,missing={'bz':23,'speed':24,'dst':23})\n"
@@ -92,6 +94,45 @@ class RunTests(unittest.TestCase):
             )
             self.assertEqual(blocked["result"]["status"], "BUDGET_REJECTED")
             self.assertEqual(blocked["result"]["inputs"], [])
+            counter.unlink()
+            checkpoint = root / "checkpoint"
+            first = runner.run_bytes(
+                root, rev, json.dumps(value).encode(), journal_path=checkpoint
+            )
+            self.assertEqual(first["result"]["status"], "READ_FAILED")
+            self.assertEqual(first["result"]["source_sha256"], first["source_sha256"])
+            self.assertEqual(
+                counter.read_text().splitlines(),
+                ["nasa-omni-hourly", "schumann-nck-frequency"],
+            )
+            resumed = runner.run_bytes(
+                root,
+                rev,
+                json.dumps(value).encode(),
+                journal_path=checkpoint,
+                resume=True,
+            )
+            self.assertEqual(resumed, first)
+            self.assertEqual(
+                counter.read_text().splitlines(),
+                ["nasa-omni-hourly", "schumann-nck-frequency"],
+            )
+            with self.assertRaises(subprocess.CalledProcessError):
+                runner.run_bytes(
+                    root, rev, json.dumps(value).encode(), journal_path=checkpoint
+                )
+            with self.assertRaises(subprocess.CalledProcessError):
+                runner.run_bytes(
+                    root,
+                    rev,
+                    json.dumps({**value, "hypothesis": "changed"}).encode(),
+                    journal_path=checkpoint,
+                    resume=True,
+                )
+            self.assertEqual(
+                counter.read_text().splitlines(),
+                ["nasa-omni-hourly", "schumann-nck-frequency"],
+            )
 
     def test_child_timeout_and_output_cap(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -15,14 +15,17 @@ if __package__:
     from . import research_source as source
     from . import research_plan as plan
     from . import research_execute as executor
+    from . import research_journal as journal
 else:
     import research_source as source
     import research_plan as plan
     import research_execute as executor
+    import research_journal as journal
 
 RUN_PATHS = source.SOURCE_PATHS + (
     "scripts/research_source.py",
     "scripts/research_run.py",
+    "scripts/research_journal.py",
 )
 MAX_READ_BYTES = 16 * 1024 * 1024
 MAX_REQUESTS = 32
@@ -105,7 +108,7 @@ def limits():
     }
 
 
-def worker(raw, expected_limits):
+def worker(raw, expected_limits, checkpoint=None):
     if expected_limits != limits():
         raise ValueError("launcher/worker limit contract mismatch")
     value = json.loads(
@@ -127,8 +130,10 @@ def worker(raw, expected_limits):
     deadline = time.monotonic() + WALL_SECONDS
     root = Path(__file__).resolve().parents[1]
 
-    def read(argv):
+    def read(argv, store=None):
         remaining = deadline - time.monotonic()
+        if store is not None:
+            remaining = min(remaining, store.remaining())
         if remaining <= 0:
             raise TimeoutError("aggregate read deadline")
         return child(
@@ -140,15 +145,41 @@ def worker(raw, expected_limits):
             READ_OUTPUT,
         )
 
-    result = executor.execute(value, read)
+    if checkpoint is None:
+        result = executor.execute(value, read)
+    else:
+        identity = {
+            "plan_sha256": compiled["plan_sha256"],
+            "catalog_sha256": compiled["catalog_sha256"],
+            "source_sha256": checkpoint["source_sha256"],
+        }
+        ids = [s["id"] for s in compiled["plan"]["selections"]]
+        open_store = (
+            journal.Journal.open if checkpoint["resume"] else journal.Journal.create
+        )
+        with open_store(
+            checkpoint["path"], identity, ids, budget_seconds=WALL_SECONDS
+        ) as store:
+            result = journal.execute(value, lambda argv: read(argv, store), store)
     result["reserved"] = budget
     return result
 
 
-def run_bytes(root, revision, raw):
+def run_bytes(root, revision, raw, *, journal_path=None, resume=False):
     if len(raw) > source.MAX_INPUT_BYTES:
         raise ValueError("plan exceeds byte limit")
+    if resume and journal_path is None:
+        raise ValueError("resume requires journal path")
     manifest, blobs = source.capture(root, revision, paths=RUN_PATHS)
+    checkpoint = (
+        None
+        if journal_path is None
+        else {
+            "path": str(Path(journal_path).absolute()),
+            "resume": resume,
+            "source_sha256": digest(manifest),
+        }
+    )
     with tempfile.TemporaryDirectory(prefix="observatory-run-") as temp:
         snapshot = Path(temp)
         for name, data in blobs.items():
@@ -159,7 +190,7 @@ def run_bytes(root, revision, raw):
         result = child(
             snapshot,
             "import json; from scripts.research_run import worker; "
-            f"print(json.dumps(worker(sys.stdin.buffer.read(),{limits()!r}),allow_nan=False))",
+            f"print(json.dumps(worker(sys.stdin.buffer.read(),{limits()!r},{checkpoint!r}),allow_nan=False))",
             raw,
             WALL_SECONDS + 15,
             RUN_OUTPUT,
@@ -167,6 +198,9 @@ def run_bytes(root, revision, raw):
         )
         if result["plan_sha256"] != digest(result["plan"]):
             raise ValueError("result plan hash mismatch")
+        if checkpoint is not None and result["status"] != "BUDGET_REJECTED":
+            if result.get("source_sha256") != checkpoint["source_sha256"]:
+                raise ValueError("journal source identity mismatch")
         for name, data in blobs.items():
             path = snapshot / name
             if path.is_symlink() or not path.is_file() or path.read_bytes() != data:
@@ -188,12 +222,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--execute", action="store_true", required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--journal", type=Path)
+    mode.add_argument("--resume", type=Path)
     args = parser.parse_args()
     try:
         result = run_bytes(
             Path(__file__).resolve().parents[1],
             args.revision,
             sys.stdin.buffer.read(source.MAX_INPUT_BYTES + 1),
+            journal_path=args.journal or args.resume,
+            resume=args.resume is not None,
         )
     except (
         ValueError,
