@@ -4,7 +4,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 python="${RESEARCH_PYTHON:-python3}"
 root="$PWD/experiments/historical/tid-recovery"
-for case in C11 C12 C13 C14 C15 R04 R05 R05L R06C; do
+for case in C11 C12 C13 C14 C15 R04 R05 R05L R06C R06D; do
   if [[ -d "$root/$case" ]]; then
     echo "== historical research $case =="
     (cd "$root/$case"; "$python" -m unittest discover -s . -p 'test_*.py' -v)
