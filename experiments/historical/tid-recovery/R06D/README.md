@@ -63,3 +63,10 @@ binds control.py, parent manifest and original result files; control
 and R05L verify transitive source identities. External data/template
 not duplicated. Three focused tests, deterministic byte replay.
 Wolfram raw result retained, optional external witness.
+
+Parent provenance refresh after #89 review: exact input manifest
+updated to bind corrected parent. The original numerical rows and
+all summaries are unchanged; only input_hashes metadata in the raw
+result changes. Original raw result remains available at commit
+459e8e922a239a8b2441995b148a886a6b87eecf (raw SHA256
+9e235e2e29598e7659af02973de2c4acf3bee67396679390f194f8d80f040698).
