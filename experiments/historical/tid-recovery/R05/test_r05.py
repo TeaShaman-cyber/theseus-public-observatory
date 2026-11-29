@@ -1,0 +1,27 @@
+import unittest
+import numpy as np
+import r05
+class Tests(unittest.TestCase):
+    def test_disjoint_windows(self):
+        spans=r05.TRAIN+[(k-2,k+2) for k in r05.OFFSETS]
+        for i,(a,b) in enumerate(spans):
+            for c,d in spans[i+1:]: self.assertTrue(b<=c or d<=a)
+    def test_quality(self):
+        r05.check_quality(np.full(4,127),np.full(4,23))
+        with self.assertRaises(ValueError):r05.check_quality(np.full(4,125),np.full(4,23))
+        with self.assertRaises(ValueError):r05.check_quality(np.full(4,127),np.full(4,22))
+    def test_rank_counts(self):
+        a=r05.null_counts(10)
+        self.assertEqual(sum(a),59049)
+        self.assertEqual(sum(a[17:]),276)
+        self.assertEqual(a,a[::-1])
+    def test_whiten_shape(self):
+        rng=np.random.default_rng(2)
+        p=r05.psd([rng.normal(size=4*r05.FS) for _ in range(4)])
+        v=r05.whiten(rng.normal(size=4*r05.FS),p)
+        self.assertEqual(v.shape,(8192,))
+        self.assertTrue(np.isfinite(v).all())
+        self.assertAlmostEqual(float(np.mean(v*v)),1.)
+    def test_bad_psd(self):
+        with self.assertRaises(ValueError):r05.psd([np.zeros(4*r05.FS)]*4)
+if __name__=='__main__':unittest.main()
