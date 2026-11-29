@@ -63,4 +63,22 @@ class Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'estimator source checksum mismatch'):
                 r05.verify_estimator_sources(dest,expected)
 
+    def test_bounded_read(self):
+        from unittest.mock import Mock
+        path=Mock();path.stat.return_value.st_size=3000000
+        with self.assertRaisesRegex(ValueError,'source checksum mismatch'):
+            r05.read_source(path,100)
+        path.open.assert_not_called()
+        path.stat.return_value.st_size=100
+        from io import BytesIO
+        f=BytesIO(b'x'*101)
+        path.open.return_value=f
+        with self.assertRaisesRegex(ValueError,'source checksum mismatch'):
+            r05.read_source(path,100)
+    def test_missing_identity(self):
+        r=json.loads(pathlib.Path('source-receipt.json').read_text())['sources'][0]
+        v=r05.unavailable(r)
+        self.assertEqual(v['status'],'UNAVAILABLE')
+        for k in ('event','url','gps','gps_start','bytes','sha256'):
+            self.assertEqual(v[k],r[k])
 if __name__=='__main__':unittest.main()
