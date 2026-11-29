@@ -61,3 +61,11 @@ New regression exercises corrupted and incomplete payloads. Fifteen
 focused tests, matched Wolfram witness, no numerical result changes.
 The existing Pages build now runs the offline historical suites with
 a separate pinned research Python environment; Wolfram is not required.
+
+Third review follow-up: validate all selected-window and PSD/training
+digest syntax, independently recompute aggregate ranks/gate, enforce
+group dimensions and nonvacuous rank coverage in both graph verifiers.
+Short-source reader rejects unexpected size before opening and bounds
+read to receipt size plus one (2 MB maximum); missing-source record
+retains full pinned identity. Twenty focused tests, original result
+unchanged, Wolfram witness matches.
