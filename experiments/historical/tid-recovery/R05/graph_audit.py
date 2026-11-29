@@ -1,0 +1,86 @@
+"""Declared data-flow graph from R05-S constants and recorded event identities.
+
+Edges express computational dependence, not a causal/probabilistic DAG.
+"""
+import hashlib
+import itertools
+import json
+import math
+from pathlib import Path
+import r05
+
+METHODS=('db2','db3','mfdfa','mfdfa_narrow_alpha','mfdfa_wide_alpha')
+
+def build():
+    result=json.loads(Path('result.json').read_text())
+    assert result['complete']==10
+    nodes=[];edges=[];spans=[];groups=[];sums={}
+    def node(label):
+        nodes.append(label);return len(nodes)
+    def link(a,b):edges.append([a,b])
+    for method in METHODS:sums[method]=node('sum/'+method)
+    for row in result['records']:
+        event=row['event'];t=math.floor(row['gps'])
+        assert row['status']=='COMPLETE'
+        record=node(event+'/source');p=node(event+'/PSD')
+        roots=[];windows=[];metrics={m:[] for m in METHODS}
+        for a,b in r05.TRAIN:
+            v=node(f'{event}/train/{a}')
+            roots.append(v);spans.append([t+a,t+b]);link(record,v);link(v,p)
+        for offset in r05.OFFSETS:
+            raw=node(f'{event}/raw/{offset}');roots.append(raw);spans.append([t+offset-2,t+offset+2])
+            link(record,raw);w=node(f'{event}/whitened/{offset}');windows.append(w)
+            link(raw,w);link(p,w)
+            for m in METHODS:
+                v=node(f'{event}/{offset}/{m}')
+                link(metrics['mfdfa'][-1] if m=='mfdfa_narrow_alpha' else w,v)
+                metrics[m].append(v)
+        ranks=[]
+        for m in METHODS:
+            v=node(event+'/rank/'+m);ranks.append(v)
+            for a in metrics[m]:link(a,v)
+            link(v,sums[m])
+        groups.append(dict(record=record,psd=p,roots=roots,windows=windows,ranks=ranks,metrics=[metrics[m] for m in METHODS]))
+    return dict(nodes=nodes,edges=edges,spans=spans,groups=groups,sums=list(sums.values()),
+                bindings={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ('r05.py','result.json')})
+
+def verify(g):
+    parents={i:set() for i in range(1,len(g['nodes'])+1)}
+    for a,b in g['edges']:parents[b].add(a)
+    def ancestors(v,path=frozenset()):
+        if v in path:raise ValueError('cycle')
+        return {v}.union(*(ancestors(p,path|{v}) for p in parents[v]))
+    anc={v:ancestors(v) for v in parents}
+    overlaps=sum(max(a,c)<min(b,d) for (a,b),(c,d) in itertools.combinations(g['spans'],2))
+    same=[];cross=[];psd_reach=[];narrow=[]
+    for i,x in enumerate(g['groups']):
+        same.extend(len(anc[a]&anc[b]&set(x['roots'])) for a,b in itertools.combinations(x['ranks'],2))
+        for y in g['groups'][i+1:]:
+            cross.extend(len(anc[a]&anc[b]) for a,b in itertools.product(x['ranks'],y['ranks']))
+        psd_reach.append(sum(x['psd'] in anc[v] for v in g['sums']))
+        narrow.extend(a in anc[b] for a,b in zip(x['metrics'][2],x['metrics'][3]))
+    return dict(vertices=len(parents),edges=len(g['edges']),acyclic=True,overlap_edges=overlaps,
+                same_event_rank_pairs=len(same),same_event_shared_raw_counts=sorted(set(same)),
+                cross_event_rank_pairs=len(cross),cross_event_shared_ancestor_counts=sorted(set(cross)),
+                sums_reachable_from_each_psd=psd_reach,narrow_width_derived_count=sum(narrow),
+                pass_=all(v==7 for v in same) and not any(cross) and not overlaps and all(v==5 for v in psd_reach) and all(narrow))
+
+def wl(v):
+    if isinstance(v,list):return '{'+','.join(map(wl,v))+'}'
+    if isinstance(v,int):return str(v)
+    raise TypeError(v)
+
+def main():
+    g=build();expected=verify(g)
+    expected['pass']=expected.pop('pass_')
+    Path('graph-input.json').write_text(json.dumps(g,sort_keys=True,indent=2)+'\n')
+    Path('graph-python.json').write_text(json.dumps(expected,sort_keys=True,indent=2)+'\n')
+    template=Path('graph-audit.template.wl').read_text()
+    values={'__N__':len(g['nodes']),'__EDGES__':g['edges'],'__SPANS__':g['spans'],
+            '__GROUPS__':[[x[k] for k in ('record','psd','roots','windows','ranks','metrics')] for x in g['groups']],
+            '__SUMS__':g['sums']}
+    for key,val in values.items():
+        assert template.count(key)==1
+        template=template.replace(key,wl(val))
+    Path('graph-audit.wl').write_text(template)
+if __name__=='__main__':main()

@@ -1,4 +1,9 @@
 import unittest
+import tempfile
+import json
+import pathlib
+import shutil
+import h5py
 import numpy as np
 import r05
 class Tests(unittest.TestCase):
@@ -24,4 +29,17 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(float(np.mean(v*v)),1.)
     def test_bad_psd(self):
         with self.assertRaises(ValueError):r05.psd([np.zeros(4*r05.FS)]*4)
+    def test_replaced_valid_hdf5_rejected(self):
+        root=pathlib.Path(__file__).resolve().parent
+        plan=json.loads((root/'source-plan-short.json').read_text())['sources'][0]
+        receipt=json.loads((root/'source-receipt.json').read_text())['sources'][0]
+        with tempfile.TemporaryDirectory() as d:
+            src=root/receipt['repo_relative_path']
+            path=pathlib.Path(d)/src.name
+            shutil.copyfile(src,path)
+            with h5py.File(path,'r+') as f:
+                f['strain/Strain'][0] *= 2
+            with self.assertRaisesRegex(ValueError,'source checksum mismatch'):
+                r05.load(path,plan,receipt)
+
 if __name__=='__main__':unittest.main()

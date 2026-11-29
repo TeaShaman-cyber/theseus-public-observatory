@@ -57,9 +57,15 @@ def null_counts(n):
         a=b
     return a
 
-def load(path,s):
+def load(path,s,receipt):
     data=path.read_bytes()
-    with h5py.File(path,'r') as f:
+    if (receipt['event']!=s['event'] or receipt['url']!=s['strain']['url']
+        or receipt['gps']!=s['gps'] or receipt['gps_start']!=s['strain']['GPSstart']):
+        raise ValueError('source receipt identity mismatch')
+    if len(data)!=receipt['bytes'] or sha(data)!=receipt['sha256']:
+        raise ValueError('source checksum mismatch')
+    import io
+    with h5py.File(io.BytesIO(data),'r') as f:
         d=f['strain/Strain']; start=int(f['meta/GPSstart'][()])
         dq=f['quality/simple/DQmask'][:];inj=f['quality/injections/Injmask'][:]
         qnames=[x.decode() for x in f['quality/simple/DQShortnames'][:]]
@@ -83,8 +89,8 @@ def extract(x,dq,inj,start,t,a,b):
     if not np.isfinite(v).all():raise ValueError('nonfinite strain')
     return v
 
-def analyse(path,s):
-    x,dq,inj,rec=load(path,s)
+def analyse(path,s,receipt):
+    x,dq,inj,rec=load(path,s,receipt)
     t=math.floor(s['gps']);start=rec['gps_start']
     try:
         blocks=[extract(x,dq,inj,start,t,a,b) for a,b in TRAIN]
@@ -106,11 +112,15 @@ def analyse(path,s):
 
 def main():
     sources=json.loads(Path('source-plan-short.json').read_text())['sources']
+    receipts=json.loads(Path('source-receipt.json').read_text())['sources']
+    by_event={r['event']:r for r in receipts}
+    if len(by_event)!=len(receipts) or len(sources)!=len(receipts) or set(by_event)!={s['event'] for s in sources}:
+        raise ValueError('source receipt set mismatch')
     rows=[]
     for s in sources:
         path=Path(sys.argv[1])/(s['event']+'-short.hdf5')
         if not path.is_file():rows.append(dict(event=s['event'],status='UNAVAILABLE'));continue
-        rows.append(analyse(path,s))
+        rows.append(analyse(path,s,by_event[s['event']]))
     accepted=[r for r in rows if r['status']=='COMPLETE']
     counts=null_counts(10)
     sums={k:sum(r['ranks'][k] for r in accepted) for k in accepted[0]['ranks']} if accepted else {}

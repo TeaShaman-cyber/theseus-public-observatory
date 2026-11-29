@@ -1,0 +1,16 @@
+Module[{g,spans,groups,sums,anc,overlap,same,cross,reach,narrow,result},
+ g=Graph[Range[__N__],DirectedEdge@@@__EDGES__];
+ spans=__SPANS__;groups=__GROUPS__;sums=__SUMS__;
+ anc[v_]:=anc[v]=VertexInComponent[g,{v}];
+ overlap=Graph[Range[Length[spans]],UndirectedEdge@@@Select[Subsets[Range[Length[spans]],{2}],With[{a=spans[[#[[1]]]],b=spans[[#[[2]]]]},Max[a[[1]],b[[1]]]<Min[a[[2]],b[[2]]]]&]];
+ same=Flatten[Table[Length[Intersection[anc[pair[[1]]],anc[pair[[2]]],x[[3]]]],{x,groups},{pair,Subsets[x[[5]],{2}]}]];
+ cross=Flatten[Table[With[{x=groups[[ij[[1]]]],y=groups[[ij[[2]]]]},Table[Length[Intersection[anc[a],anc[b]]],{a,x[[5]]},{b,y[[5]]}]],{ij,Subsets[Range[Length[groups]],{2}]}]];
+ reach=Table[Length[Intersection[sums,VertexOutComponent[g,{x[[2]]}]]],{x,groups}];
+ narrow=Flatten[Table[MapThread[MemberQ[anc[#2],#1]&,{x[[6,3]],x[[6,4]]}],{x,groups}]];
+ result=<|"vertices"->VertexCount[g],"edges"->EdgeCount[g],"acyclic"->AcyclicGraphQ[g],
+ "overlap_edges"->EdgeCount[overlap],"same_event_rank_pairs"->Length[same],
+ "same_event_shared_raw_counts"->Union[same],"cross_event_rank_pairs"->Length[cross],
+ "cross_event_shared_ancestor_counts"->Union[cross],"sums_reachable_from_each_psd"->reach,
+ "narrow_width_derived_count"->Count[narrow,True],
+ "pass"->(AcyclicGraphQ[g]&&EdgeCount[overlap]==0&&Union[same]=={7}&&Union[cross]=={0}&&Union[reach]=={5}&&And@@narrow)|>;
+ ExportString[result,"RawJSON"]]
