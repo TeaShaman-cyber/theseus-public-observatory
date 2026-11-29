@@ -1,5 +1,7 @@
 import unittest
 import graph_audit
+import json
+from pathlib import Path
 
 class Tests(unittest.TestCase):
     def test_current_graph(self):
@@ -19,4 +21,18 @@ class Tests(unittest.TestCase):
         a,b=g['edges'][0]
         g['edges'].append([b,a])
         with self.assertRaisesRegex(ValueError,'cycle'):graph_audit.verify(g)
+    def test_truncated_records_fail(self):
+        r=json.loads(Path('result.json').read_text())
+        r['records'].pop()
+        with self.assertRaisesRegex(ValueError,'event identity set mismatch'):
+            graph_audit.build(r)
+    def test_wrong_event_identity_fails(self):
+        r=json.loads(Path('result.json').read_text())
+        r['records'][0]['event']='unknown'
+        with self.assertRaisesRegex(ValueError,'event identity set mismatch'):
+            graph_audit.build(r)
+    def test_truncated_graph_fails(self):
+        g=graph_audit.build()
+        g['groups'].pop()
+        self.assertFalse(graph_audit.verify(g)['pass_'])
 if __name__=='__main__':unittest.main()

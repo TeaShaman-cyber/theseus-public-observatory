@@ -44,3 +44,11 @@ Also addressed Codex P1 on PR #89: valid HDF5 with altered strain
 previously passed load; now compare receipt identity, length and SHA256
 before parsing the same byte buffer. Regression fixture proves rejection.
 Replaying the original sources leaves result.json byte-for-byte unchanged.
+
+Review follow-up: require ten distinct expected event identities from
+the pinned short source plan, not a summary count alone. Both graph
+implementations require ten groups and seventy raw spans. Replay rejects
+non-COMPLETE source receipts and verifies seven transitive estimator
+source digests before importing the C14 estimator. Graph bindings include
+the estimator manifest and source plan. Five added regression tests;
+fourteen focused tests total. Original numerical result unchanged.
