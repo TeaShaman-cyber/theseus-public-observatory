@@ -14,7 +14,20 @@ import scipy
 from scipy.signal import butter,periodogram,sosfiltfilt
 from scipy.signal.windows import tukey
 
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'C14'))
+ROOT=Path(__file__).resolve().parent.parent
+ESTIMATOR_SOURCES=json.loads((ROOT/'R05/estimator-sources.json').read_text())
+EXPECTED_ESTIMATORS={'C14/c14.py','C13/c13.py','C12/c12.py','C11/leader_pilot.py',
+    'cases/C06.NVaSdXXU/baseline.py','cases/C06.NVaSdXXU/calibration.py','cases/C06.NVaSdXXU/factorial.py'}
+
+def verify_estimator_sources(root,expected):
+    if set(expected)!=EXPECTED_ESTIMATORS:
+        raise ValueError('estimator source set mismatch')
+    for name,digest in expected.items():
+        if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('estimator source checksum mismatch: '+name)
+
+verify_estimator_sources(ROOT,ESTIMATOR_SOURCES)
+sys.path.insert(0,str(ROOT/'C14'))
 import c14
 
 FS=4096
@@ -58,6 +71,8 @@ def null_counts(n):
     return a
 
 def load(path,s,receipt):
+    if receipt.get('status')!='COMPLETE':
+        raise ValueError('source receipt not complete')
     data=path.read_bytes()
     if (receipt['event']!=s['event'] or receipt['url']!=s['strain']['url']
         or receipt['gps']!=s['gps'] or receipt['gps_start']!=s['strain']['GPSstart']):

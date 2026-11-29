@@ -42,4 +42,25 @@ class Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'source checksum mismatch'):
                 r05.load(path,plan,receipt)
 
+    def test_failed_receipt(self):
+        root=pathlib.Path(__file__).resolve().parent
+        plan=json.loads((root/'source-plan-short.json').read_text())['sources'][0]
+        receipt=json.loads((root/'source-receipt.json').read_text())['sources'][0]
+        receipt['status']='FAILED'
+        with self.assertRaisesRegex(ValueError,'source receipt not complete'):
+            r05.load(root/receipt['repo_relative_path'],plan,receipt)
+
+    def test_estimator_hash_mismatch(self):
+        root=pathlib.Path(__file__).resolve().parent
+        expected=json.loads((root/'estimator-sources.json').read_text())
+        with tempfile.TemporaryDirectory() as d:
+            dest=pathlib.Path(d)
+            for name in expected:
+                path=dest/name;path.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(root.parent/name,path)
+            r05.verify_estimator_sources(dest,expected)
+            path=dest/next(iter(expected));path.write_bytes(path.read_bytes()+b'\n')
+            with self.assertRaisesRegex(ValueError,'estimator source checksum mismatch'):
+                r05.verify_estimator_sources(dest,expected)
+
 if __name__=='__main__':unittest.main()

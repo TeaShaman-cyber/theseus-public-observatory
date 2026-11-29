@@ -11,9 +11,13 @@ import r05
 
 METHODS=('db2','db3','mfdfa','mfdfa_narrow_alpha','mfdfa_wide_alpha')
 
-def build():
-    result=json.loads(Path('result.json').read_text())
-    assert result['complete']==10
+def build(result=None):
+    if result is None:result=json.loads(Path('result.json').read_text())
+    plan=json.loads(Path('source-plan-short.json').read_text())['sources']
+    expected={r['event'] for r in plan}
+    actual=[r['event'] for r in result['records']]
+    if result['complete']!=10 or len(expected)!=10 or len(actual)!=10 or set(actual)!=expected:
+        raise ValueError('event identity set mismatch')
     nodes=[];edges=[];spans=[];groups=[];sums={}
     def node(label):
         nodes.append(label);return len(nodes)
@@ -42,7 +46,7 @@ def build():
             link(v,sums[m])
         groups.append(dict(record=record,psd=p,roots=roots,windows=windows,ranks=ranks,metrics=[metrics[m] for m in METHODS]))
     return dict(nodes=nodes,edges=edges,spans=spans,groups=groups,sums=list(sums.values()),
-                bindings={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ('r05.py','result.json')})
+                bindings={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ('r05.py','result.json','source-plan-short.json','estimator-sources.json')})
 
 def verify(g):
     parents={i:set() for i in range(1,len(g['nodes'])+1)}
@@ -63,7 +67,7 @@ def verify(g):
                 same_event_rank_pairs=len(same),same_event_shared_raw_counts=sorted(set(same)),
                 cross_event_rank_pairs=len(cross),cross_event_shared_ancestor_counts=sorted(set(cross)),
                 sums_reachable_from_each_psd=psd_reach,narrow_width_derived_count=sum(narrow),
-                pass_=all(v==7 for v in same) and not any(cross) and not overlaps and all(v==5 for v in psd_reach) and all(narrow))
+                pass_=len(g['groups'])==10 and len(g['spans'])==70 and all(v==7 for v in same) and not any(cross) and not overlaps and all(v==5 for v in psd_reach) and all(narrow))
 
 def wl(v):
     if isinstance(v,list):return '{'+','.join(map(wl,v))+'}'
