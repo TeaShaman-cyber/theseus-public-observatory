@@ -52,3 +52,12 @@ non-COMPLETE source receipts and verifies seven transitive estimator
 source digests before importing the C14 estimator. Graph bindings include
 the estimator manifest and source plan. Five added regression tests;
 fourteen focused tests total. Original numerical result unchanged.
+
+Second review follow-up: validate full source identity against both
+plan and receipt, complete status even under Python -O, window timing,
+all finite metric fields, derived narrow width, ranks recomputed from
+the three recorded rows and training/PSD provenance before graph build.
+New regression exercises corrupted and incomplete payloads. Fifteen
+focused tests, matched Wolfram witness, no numerical result changes.
+The existing Pages build now runs the offline historical suites with
+a separate pinned research Python environment; Wolfram is not required.
