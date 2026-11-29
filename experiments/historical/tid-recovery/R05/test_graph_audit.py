@@ -35,4 +35,15 @@ class Tests(unittest.TestCase):
         g=graph_audit.build()
         g['groups'].pop()
         self.assertFalse(graph_audit.verify(g)['pass_'])
+    def test_incomplete_payloads_rejected(self):
+        import copy
+        original=json.loads(Path('result.json').read_text())
+        for field,value in [('status','EXCLUDED'),('gps',0),('url','wrong'),('sha256','0'*64),('rows',[]),('ranks',{})]:
+            with self.subTest(field=field):
+                r=copy.deepcopy(original);r['records'][0][field]=value
+                with self.assertRaises(ValueError):graph_audit.build(r)
+        r=copy.deepcopy(original);r['records'][0]['rows'][0]['contrast'].pop('db2')
+        with self.assertRaises(ValueError):graph_audit.build(r)
+        r=copy.deepcopy(original);r['records'][0]['ranks']['db2']=9
+        with self.assertRaises(ValueError):graph_audit.build(r)
 if __name__=='__main__':unittest.main()

@@ -18,6 +18,37 @@ def build(result=None):
     actual=[r['event'] for r in result['records']]
     if result['complete']!=10 or len(expected)!=10 or len(actual)!=10 or set(actual)!=expected:
         raise ValueError('event identity set mismatch')
+    receipts=json.loads(Path('source-receipt.json').read_text())['sources']
+    by_plan={r['event']:r for r in plan}
+    by_receipt={r['event']:r for r in receipts}
+    if len(receipts)!=10 or set(by_receipt)!=expected:
+        raise ValueError('receipt identity set mismatch')
+    for row in result['records']:
+        event=row['event'];spec=by_plan[event];receipt=by_receipt[event]
+        if row.get('status')!='COMPLETE' or receipt.get('status')!='COMPLETE':
+            raise ValueError('incomplete record')
+        for field in ('event','gps','gps_start','url','sha256','bytes'):
+            if row.get(field)!=receipt.get(field):
+                raise ValueError('record source identity mismatch: '+field)
+        if row['gps']!=spec['gps'] or row['gps_start']!=spec['strain']['GPSstart'] or row['url']!=spec['strain']['url']:
+            raise ValueError('record plan identity mismatch')
+        rows=row.get('rows',[])
+        if [v.get('offset') for v in rows]!=list(r05.OFFSETS):
+            raise ValueError('record offset mismatch')
+        t=math.floor(row['gps'])
+        for v in rows:
+            if v.get('gps_start')!=t+v['offset']-1 or v.get('gps_end')!=t+v['offset']+1:
+                raise ValueError('record window mismatch')
+            metrics=v.get('contrast',{})
+            if set(metrics)!=set(METHODS) or not all(math.isfinite(x) for x in metrics.values()):
+                raise ValueError('record metric mismatch')
+            if metrics['mfdfa_narrow_alpha']!=2*abs(metrics['mfdfa']):
+                raise ValueError('derived metric mismatch')
+        ranks={k:sum(rows[i]['contrast'][k]<rows[1]['contrast'][k] for i in (0,2)) for k in METHODS}
+        if row.get('ranks')!=ranks:
+            raise ValueError('record rank mismatch')
+        if len(row.get('training_sha256',[]))!=4 or not row.get('psd_sha256'):
+            raise ValueError('record training provenance missing')
     nodes=[];edges=[];spans=[];groups=[];sums={}
     def node(label):
         nodes.append(label);return len(nodes)
@@ -25,7 +56,6 @@ def build(result=None):
     for method in METHODS:sums[method]=node('sum/'+method)
     for row in result['records']:
         event=row['event'];t=math.floor(row['gps'])
-        assert row['status']=='COMPLETE'
         record=node(event+'/source');p=node(event+'/PSD')
         roots=[];windows=[];metrics={m:[] for m in METHODS}
         for a,b in r05.TRAIN:
@@ -46,7 +76,7 @@ def build(result=None):
             link(v,sums[m])
         groups.append(dict(record=record,psd=p,roots=roots,windows=windows,ranks=ranks,metrics=[metrics[m] for m in METHODS]))
     return dict(nodes=nodes,edges=edges,spans=spans,groups=groups,sums=list(sums.values()),
-                bindings={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ('r05.py','result.json','source-plan-short.json','estimator-sources.json')})
+                bindings={p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in ('r05.py','result.json','source-plan-short.json','source-receipt.json','estimator-sources.json')})
 
 def verify(g):
     parents={i:set() for i in range(1,len(g['nodes'])+1)}
@@ -84,7 +114,7 @@ def main():
             '__GROUPS__':[[x[k] for k in ('record','psd','roots','windows','ranks','metrics')] for x in g['groups']],
             '__SUMS__':g['sums']}
     for key,val in values.items():
-        assert template.count(key)==1
+        if template.count(key)!=1:raise ValueError('template placeholder mismatch')
         template=template.replace(key,wl(val))
     Path('graph-audit.wl').write_text(template)
 if __name__=='__main__':main()
