@@ -70,14 +70,25 @@ def null_counts(n):
         a=b
     return a
 
+def read_source(path,size):
+    if type(size) is not int or not 0<size<=2_000_000 or path.stat().st_size!=size:
+        raise ValueError('source checksum mismatch: size')
+    with path.open('rb') as f:data=f.read(size+1)
+    if len(data)!=size:raise ValueError('source checksum mismatch: size')
+    return data
+
+def unavailable(receipt):
+    return dict({k:receipt[k] for k in ('event','url','gps','gps_start','bytes','sha256')},
+                status='UNAVAILABLE',reason='source file missing')
+
 def load(path,s,receipt):
     if receipt.get('status')!='COMPLETE':
         raise ValueError('source receipt not complete')
-    data=path.read_bytes()
     if (receipt['event']!=s['event'] or receipt['url']!=s['strain']['url']
         or receipt['gps']!=s['gps'] or receipt['gps_start']!=s['strain']['GPSstart']):
         raise ValueError('source receipt identity mismatch')
-    if len(data)!=receipt['bytes'] or sha(data)!=receipt['sha256']:
+    data=read_source(path,receipt['bytes'])
+    if sha(data)!=receipt['sha256']:
         raise ValueError('source checksum mismatch')
     import io
     with h5py.File(io.BytesIO(data),'r') as f:
@@ -134,7 +145,7 @@ def main():
     rows=[]
     for s in sources:
         path=Path(sys.argv[1])/(s['event']+'-short.hdf5')
-        if not path.is_file():rows.append(dict(event=s['event'],status='UNAVAILABLE'));continue
+        if not path.is_file():rows.append(unavailable(by_event[s['event']]));continue
         rows.append(analyse(path,s,by_event[s['event']]))
     accepted=[r for r in rows if r['status']=='COMPLETE']
     counts=null_counts(10)
