@@ -234,6 +234,45 @@ Useful gates include:
 
 Research leads live in [docs/research](research/README.md). Listing a lead does not turn it into an observation or conclusion.
 
+### Infrastructure activity and distributed agent execution
+
+Cloud activity windows must be defined from observations independently of
+agent outcomes, not from presumed US office hours. Calendar variables
+(local time, weekday/weekend, holidays, DST) are candidate explanations,
+not labels for load or degradation. Consider global demand, automated
+workloads and shared provider activity; keep normal execution during
+high-activity windows and degradation during low-activity windows as
+counterexamples.
+
+Radar Origins measures Cloudflare-observed aggregate requests and
+connection failures, not tenant-specific traffic, network saturation or
+GPU utilization. Compare shapes within a common normalization window;
+never stitch independently normalized values or divide normalized failure
+and request series to infer an error rate. Retain measurement, source
+update and collection timestamps, coverage and missingness. Define joint
+provider activity thresholds, lag windows, matched controls and holdout
+days before testing associations.
+
+A multi-step agent may depend on model routing, retrieval, auxiliary
+models, inference, tool RPCs and orchestration. Shared resource contention
+or tail delays along the critical path could interact with execution
+budgets, yielding partial task completion despite a successful response.
+This is a testable hypothesis, not a claim about a specific service's
+internal topology, timeout policy or intentional throttling.
+
+Use matched task probes to measure completed steps, task acceptance,
+tool-call counts/latencies/errors, wall time and response length where
+observable. Record model/effort settings and distinguish valid concise
+answers from premature completion. Separate status-endpoint latency,
+network proxies and actual inference/task measurements. Compare simple
+tasks with multi-step workflows; use temporal and provider controls
+and preserve negative results. Source lag must not be confused with
+current incident coverage.
+
+Initial Sunday counterexample to a weekday-only window definition and
+research plan: [#25](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/25#issuecomment-7261123832).
+
+
 
 ## 11. Agent Working Contract
 
