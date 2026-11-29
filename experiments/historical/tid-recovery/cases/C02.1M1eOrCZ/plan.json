@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "question": "C02: Can a bounded historical physical-control window be retrieved across OMNI and three magnetic stations?",
+  "hypothesis": "The admitted routes may yield a common observation window; actual coverage is unknown.",
+  "method": "Receipt integrity and shared support audit only; no statistical association from one OMNI hour.",
+  "controls": [
+    "Definitive magnetometer quality; no station substitution",
+    "Preserve fill values as missing; compare actual UTC support",
+    "Require all three OMNI channels and all four magnetic channels in every expected slot for full coverage"
+  ],
+  "stop_rule": "Stop after four planned reads or first failure; no retry, no causal or TID inference.",
+  "selections": [
+    {
+      "id": "omni",
+      "source": "nasa-omni-hourly",
+      "start": "2023-11-05T18:00:00Z",
+      "end": "2023-11-05T19:00:00Z",
+      "options": {
+        "fields": [
+          "bz",
+          "speed",
+          "dst"
+        ]
+      }
+    },
+    {
+      "id": "kak",
+      "source": "intermagnet-minute",
+      "start": "2023-11-05T18:00:00Z",
+      "end": "2023-11-05T19:00:00Z",
+      "options": {
+        "station": "kak",
+        "quality": "definitive"
+      }
+    },
+    {
+      "id": "had",
+      "source": "intermagnet-minute",
+      "start": "2023-11-05T18:00:00Z",
+      "end": "2023-11-05T19:00:00Z",
+      "options": {
+        "station": "had",
+        "quality": "definitive"
+      }
+    },
+    {
+      "id": "irt",
+      "source": "intermagnet-minute",
+      "start": "2023-11-05T18:00:00Z",
+      "end": "2023-11-05T19:00:00Z",
+      "options": {
+        "station": "irt",
+        "quality": "definitive"
+      }
+    }
+  ]
+}
