@@ -62,3 +62,20 @@ python -m unittest test_control -v
 OPENBLAS_NUM_THREADS=1 python control.py /path/to/GW150914-v3.hdf5
 Four focused tests and byte-identical replay; 224 projection checks,
 28 aggregate level summaries independently reconstructed.
+
+Review follow-up: the initial template is the published H1 polarity.
+The separately registered opposite-sign sensitivity run retains the
+same source, 32 backgrounds, seven SNRs and criterion. It does not
+claim a full physical L1 projection. The original result.json is
+unchanged; result-negative.json includes the opposite sign and
+explicit event/source identity. At rho12 db2 increases 13/32 and
+above95 2/32; broad MFDFA increases 28/32 and above95 8/32. At rho24
+and rho32 db2 increases 0/32 while broad increases 32/32 for both
+polarities. Neither polarity passes the primary screen. Negative
+result repeats byte-identically. The exact parent analysis sources
+and receipt are verified before import; GW150914 identity is checked
+explicitly. Six tests including synthetic template resampling run
+offline without the external waveform file.
+
+Reproduce the sign sensitivity with the same verified input:
+OPENBLAS_NUM_THREADS=1 python control.py /path/to/GW150914-v3.hdf5 -1

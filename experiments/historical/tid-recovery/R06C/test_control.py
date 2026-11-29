@@ -18,9 +18,21 @@ class Tests(unittest.TestCase):
         self.assertGreater(c.OFFSETS[0]-4,-512)
         self.assertLess(c.OFFSETS[-1]+4,-64)
     def test_template_grid(self):
-        h=c.template()
+        t=np.linspace(-.62,.055,2770)
+        h=c.resample_template(t,np.sin(2*np.pi*80*t))
         self.assertEqual(h.shape,(8*c.FS,))
         self.assertTrue(np.isfinite(h).all())
         self.assertTrue(np.all(h[:2*c.FS]==0))
         self.assertTrue(np.all(h[6*c.FS:]==0))
+    def test_opposite_polarity(self):
+        h=np.arange(8*c.FS,dtype=float)
+        np.testing.assert_array_equal(c.polarity(h,-1),-h)
+        np.testing.assert_array_equal(c.polarity(h,1),h)
+        with self.assertRaises(ValueError):c.polarity(h,0)
+    def test_wrong_receipt(self):
+        import json
+        r=json.loads((c.ROOT/'R05L/source-receipt.json').read_text())
+        r['sources'][0]['event']='other'
+        with self.assertRaisesRegex(ValueError,'GW150914 receipt mismatch'):
+            c.validate_receipt(r)
 if __name__=='__main__':unittest.main()
