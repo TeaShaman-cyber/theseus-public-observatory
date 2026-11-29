@@ -12,5 +12,5 @@ Module[{g,spans,groups,sums,anc,overlap,same,cross,reach,narrow,result},
  "same_event_shared_raw_counts"->Union[same],"cross_event_rank_pairs"->Length[cross],
  "cross_event_shared_ancestor_counts"->Union[cross],"sums_reachable_from_each_psd"->reach,
  "narrow_width_derived_count"->Count[narrow,True],
- "pass"->(Length[groups]==10&&Length[spans]==70&&AcyclicGraphQ[g]&&EdgeCount[overlap]==0&&Union[same]=={7}&&Union[cross]=={0}&&Union[reach]=={5}&&And@@narrow)|>;
+ "pass"->(Length[groups]==10&&Length[spans]==70&&Length[sums]==5&&AllTrue[groups,Length[#[[5]]]==5&&Length[Union[#[[5]]]]==5&&Length[#[[3]]]==7&&Length[#[[4]]]==3&&Dimensions[#[[6]]]=={5,3}&]&&Length[same]==100&&Length[cross]==1125&&Length[narrow]==30&&AcyclicGraphQ[g]&&EdgeCount[overlap]==0&&Union[same]=={7}&&Union[cross]=={0}&&Union[reach]=={5}&&And@@narrow)|>;
  ExportString[result,"RawJSON"]]

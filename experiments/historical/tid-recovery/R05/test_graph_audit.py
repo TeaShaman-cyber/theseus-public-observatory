@@ -46,4 +46,21 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):graph_audit.build(r)
         r=copy.deepcopy(original);r['records'][0]['ranks']['db2']=9
         with self.assertRaises(ValueError):graph_audit.build(r)
+    def test_missing_hashes(self):
+        r=json.loads(Path('result.json').read_text())
+        r['records'][0]['rows'][0].pop('input_sha256')
+        with self.assertRaises(ValueError):graph_audit.build(r)
+        r=json.loads(Path('result.json').read_text())
+        r['records'][0]['training_sha256']=['bad']*4
+        with self.assertRaises(ValueError):graph_audit.build(r)
+    def test_aggregate(self):
+        r=json.loads(Path('result.json').read_text())
+        r['rank_sums']['db2']=20;r['gate']=True
+        with self.assertRaises(ValueError):graph_audit.build(r)
+        r=json.loads(Path('result.json').read_text());r['gate']=True
+        with self.assertRaises(ValueError):graph_audit.build(r)
+    def test_rank_cardinality(self):
+        g=graph_audit.build()
+        for x in g['groups']:x['ranks']=x['ranks'][:1]
+        self.assertFalse(graph_audit.verify(g)['pass_'])
 if __name__=='__main__':unittest.main()

@@ -6,10 +6,14 @@ import hashlib
 import itertools
 import json
 import math
+import re
 from pathlib import Path
 import r05
 
 METHODS=('db2','db3','mfdfa','mfdfa_narrow_alpha','mfdfa_wide_alpha')
+
+def digest_valid(value):
+    return isinstance(value,str) and re.fullmatch(r'[0-9a-f]{64}',value) is not None
 
 def build(result=None):
     if result is None:result=json.loads(Path('result.json').read_text())
@@ -39,6 +43,8 @@ def build(result=None):
         for v in rows:
             if v.get('gps_start')!=t+v['offset']-1 or v.get('gps_end')!=t+v['offset']+1:
                 raise ValueError('record window mismatch')
+            if not all(digest_valid(v.get(k)) for k in ('input_sha256','whitened_sha256')):
+                raise ValueError('window digest missing or invalid')
             metrics=v.get('contrast',{})
             if set(metrics)!=set(METHODS) or not all(math.isfinite(x) for x in metrics.values()):
                 raise ValueError('record metric mismatch')
@@ -47,8 +53,11 @@ def build(result=None):
         ranks={k:sum(rows[i]['contrast'][k]<rows[1]['contrast'][k] for i in (0,2)) for k in METHODS}
         if row.get('ranks')!=ranks:
             raise ValueError('record rank mismatch')
-        if len(row.get('training_sha256',[]))!=4 or not row.get('psd_sha256'):
+        if len(row.get('training_sha256',[]))!=4 or not all(digest_valid(v) for v in row['training_sha256']) or not digest_valid(row.get('psd_sha256')):
             raise ValueError('record training provenance missing')
+    aggregate={k:sum(row['ranks'][k] for row in result['records']) for k in METHODS}
+    if result.get('rank_sums')!=aggregate or result.get('gate') is not (aggregate['db2']>=17) or result.get('critical')!=17:
+        raise ValueError('aggregate mismatch')
     nodes=[];edges=[];spans=[];groups=[];sums={}
     def node(label):
         nodes.append(label);return len(nodes)
@@ -97,7 +106,7 @@ def verify(g):
                 same_event_rank_pairs=len(same),same_event_shared_raw_counts=sorted(set(same)),
                 cross_event_rank_pairs=len(cross),cross_event_shared_ancestor_counts=sorted(set(cross)),
                 sums_reachable_from_each_psd=psd_reach,narrow_width_derived_count=sum(narrow),
-                pass_=len(g['groups'])==10 and len(g['spans'])==70 and all(v==7 for v in same) and not any(cross) and not overlaps and all(v==5 for v in psd_reach) and all(narrow))
+                pass_=len(g['groups'])==10 and len(g['spans'])==70 and len(g['sums'])==5 and all(len(x['ranks'])==5 and len(set(x['ranks']))==5 and len(x['roots'])==7 and len(x['windows'])==3 and len(x['metrics'])==5 and all(len(m)==3 for m in x['metrics']) for x in g['groups']) and len(same)==100 and len(cross)==1125 and len(narrow)==30 and all(v==7 for v in same) and not any(cross) and not overlaps and all(v==5 for v in psd_reach) and all(narrow))
 
 def wl(v):
     if isinstance(v,list):return '{'+','.join(map(wl,v))+'}'
