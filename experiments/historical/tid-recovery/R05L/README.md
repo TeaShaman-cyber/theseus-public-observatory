@@ -35,3 +35,13 @@ here, validates exact bytes before parsing, checks selected flags and
 records training/sample/PSD hashes. Four focused tests and
 byte-identical replay. Source data: GWOSC/LIGO/Virgo, CC BY 4.0,
 https://gwosc.org/GWTC-1/ and https://gwosc.org/acknowledgement/.
+
+Review follow-up: independently reread all sixteen ranges and compared
+every byte to the assembled local file. Per-range request, response
+Content-Range, byte count, SHA256 and selected returned headers retained
+in source-receipt.json. These are new verification receipts, not recovered
+original headers. Replay distinguishes missing receipt, missing file and
+failed receipt; all nine absent events are MISSING_RECEIPT_AND_FILE.
+analysis-sources.json binds the source plan and R05 module/estimator
+manifest, with transitive digests verified by R05. Six tests; original
+first-event numerical record unchanged.

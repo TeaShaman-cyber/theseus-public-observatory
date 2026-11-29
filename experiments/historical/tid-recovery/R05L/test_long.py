@@ -21,4 +21,12 @@ class Tests(unittest.TestCase):
         dq=np.full(4096,127);inj=np.full(4096,23);dq[100]=0
         x=np.ones(4096*long.FS,dtype=np.float32)
         with self.assertRaises(ValueError):long.extract(x,dq,inj,0,0,100,104)
+    def test_missing_provenance(self):
+        from pathlib import Path
+        self.assertEqual(long.availability(Path('/absent'),None),'MISSING_RECEIPT_AND_FILE')
+        self.assertEqual(long.availability(Path('/absent'),{'status':'COMPLETE'}),'MISSING_FILE')
+        self.assertEqual(long.availability(Path(__file__),None),'MISSING_RECEIPT')
+    def test_failed_source_receipt(self):
+        from pathlib import Path
+        self.assertEqual(long.availability(Path(__file__),{'status':'FAILED'}),'RECEIPT_NOT_COMPLETE')
 if __name__=='__main__':unittest.main()

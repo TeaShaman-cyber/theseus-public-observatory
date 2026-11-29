@@ -10,7 +10,14 @@ import numpy as np
 import scipy
 from scipy.signal import periodogram,sosfiltfilt
 from scipy.signal.windows import tukey
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'R05'))
+ROOT=Path(__file__).resolve().parent.parent
+BOUND=json.loads((ROOT/'R05L/analysis-sources.json').read_text())
+if set(BOUND)!={'R05/r05.py','R05/source-plan.json','R05/estimator-sources.json'}:
+    raise ValueError('analysis source set mismatch')
+for name,digest in BOUND.items():
+    if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+        raise ValueError('analysis source checksum mismatch: '+name)
+sys.path.insert(0,str(ROOT/'R05'))
 import r05
 
 FS=r05.FS
@@ -43,6 +50,7 @@ def whiten(x,p):
     return y/rms
 
 def analyse(path,s,receipt):
+    if receipt.get('status')!='COMPLETE':raise ValueError('source receipt not complete')
     data=path.read_bytes()
     if (receipt['event']!=s['event'] or receipt['url']!=s['strain']['url']
         or receipt['gps']!=s['gps'] or receipt['gps_start']!=s['strain']['GPSstart']
@@ -83,6 +91,12 @@ def analyse(path,s,receipt):
     except ValueError as e:rec.update(status='EXCLUDED',reason=str(e))
     return rec
 
+def availability(path,receipt):
+    if receipt is None:return 'MISSING_RECEIPT' if path.is_file() else 'MISSING_RECEIPT_AND_FILE'
+    if receipt.get('status')!='COMPLETE':return 'RECEIPT_NOT_COMPLETE'
+    if not path.is_file():return 'MISSING_FILE'
+    return 'READY'
+
 def main():
     plan=json.loads(Path('../R05/source-plan.json').read_text())['sources']
     receipts=json.loads(Path('source-receipt.json').read_text())['sources']
@@ -91,7 +105,8 @@ def main():
     rows=[]
     for s in plan:
         name=s['event'];path=Path(sys.argv[1])/(name+'.hdf5')
-        if name not in by or not path.is_file():rows.append(dict(event=name,status='UNAVAILABLE'));continue
+        status=availability(path,by.get(name))
+        if status!='READY':rows.append(dict(event=name,status=status));continue
         rows.append(analyse(path,s,by[name]))
     complete=[r for r in rows if r['status']=='COMPLETE']
     sums={k:sum(r['ranks'][k] for r in complete) for k in complete[0]['ranks']} if len(complete)==10 else None
