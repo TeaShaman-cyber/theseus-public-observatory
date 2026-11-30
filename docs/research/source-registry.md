@@ -20,10 +20,10 @@ legacy collectors are unknown; registry and consumer Issues are linked.
 
 | Source | Access / code | Retention | Issue / evidence |
 |---|---|---|---|
-| OpenAI, GitHub, Hugging Face status (3 streams) | [Hourly collector](../../scripts/collect-public-status.mjs) | Canonical daily JSONL; rebuildable DuckDB | [#14](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/14), [#11](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/11) consumer |
-| NOAA planetary K and R/S/G scales (2 streams) | Same collector, SWPC JSON | Canonical daily JSONL | #14, #11 consumer |
-| USNO Sun/Moon, lunar phases, eclipses (3 streams) | [Astronomy adapter](../../scripts/astronomy.mjs) | Canonical JSONL; observer date separate from receipt | #14; audited latest snapshot has three failed USNO receipts |
-| Cloudflare Radar Origins (8 streams, 4 providers x 2 metrics) | [Radar adapter](../../scripts/radar-collection.mjs), hourly collector | Validated window-relative samples, CC BY-NC 4.0, DuckDB projection | [#25](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/25), [#29](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/29); PR #30, run 46133495168 |
+| OpenAI, GitHub, Hugging Face status (3 streams): `openai_status`, `github_status`, `huggingface_status` | [Hourly collector](../../scripts/collect-public-status.mjs) | Canonical daily JSONL; rebuildable DuckDB | [#14](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/14), [#11](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/11) consumer |
+| NOAA planetary K and R/S/G scales (2 streams): `noaa_planetary_k_index`, `noaa_scales` | Same collector, SWPC JSON | Canonical daily JSONL | #14, #11 consumer |
+| USNO Sun/Moon, lunar phases, eclipses (3 streams): `usno_sun_moon`, `usno_moon_phases`, `usno_solar_eclipses` | [Astronomy adapter](../../scripts/astronomy.mjs) | Canonical JSONL; observer date separate from receipt | #14; audited latest snapshot has three failed USNO receipts |
+| Cloudflare Radar Origins (8 streams, 4 providers x 2 metrics): `radar_amazon_requests`, `radar_amazon_connection_failures`, `radar_google_requests`, `radar_google_connection_failures`, `radar_microsoft_requests`, `radar_microsoft_connection_failures`, `radar_oracle_requests`, `radar_oracle_connection_failures` | [Radar adapter](../../scripts/radar-collection.mjs), hourly collector | Validated window-relative samples, CC BY-NC 4.0, DuckDB projection | [#25](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/25), [#29](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/29); PR #30, run 46133495168 |
 | Git journal SQL projection | [Supabase projection](../../experiments/supabase-projection/README.md), pg_cron | Derived PostgreSQL, documented 15-minute refresh | [#35](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/35) |
 | OpenAI/GitHub independent probes | Same Supabase documentation | Separate receipt series, 5-minute pilot accepted 2026-11-28 | #35 |
 | INTERMAGNET IRT/KAK provisional capture | Same Supabase documentation, [reconciliation](../../scripts/magnetic_read.py) | Private append-only buffer, seven-day pilot; six-hour windows + 72-hour revisit | [#47](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/47); continuing cadence not rechecked |
@@ -42,12 +42,12 @@ selection bounds, quality classes and rights. Offline discovery:
 
 | Source ID | Observable / support | Access and retention | Owning Issue |
 |---|---|---|---|
-| nasa-omni-hourly | Bz, speed, Dst; hourly UTC | Direct CDAWeb HAPI; Dst rights require care | [#44](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/44), #100 |
-| gfz-kp-ap | Definitive Kp/ap, UTC 3h | Small Git snapshot; private remote Parquet | [#41](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/41), #44 |
-| intermagnet-minute | XYZ/F nT, UTC minute; station and quality | Direct HAPI, research conditions; private capture separately above | #47, #44 |
-| schumann-nck-frequency | Three modes, Hz, half-hour labels | Versioned Zenodo text, CC BY 4.0 | [#50](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/50) |
-| schumann-sierra-nevada | Mode frequencies, fitted peaks, quality flags | ZIP member range reads; CC BY-NC-ND 3.0 | #50 |
-| wglc-daily-density | Daily lightning density on 0.5 degree cells | Bounded remote HDF5/NetCDF ranges; redistribution terms unresolved | [#53](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/53) |
+| `nasa-omni-hourly` | Bz, speed, Dst; hourly UTC | Direct CDAWeb HAPI; Dst rights require care | [#44](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/44), #100 |
+| `gfz-kp-ap` | Definitive Kp/ap, UTC 3h | Small Git snapshot; private remote Parquet | [#41](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/41), #44 |
+| `intermagnet-minute` | XYZ/F nT, UTC minute; station and quality | Direct HAPI, research conditions; private capture separately above | #47, #44 |
+| `schumann-nck-frequency` | Three modes, Hz, half-hour labels | Versioned Zenodo text, CC BY 4.0 | [#50](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/50) |
+| `schumann-sierra-nevada` | Mode frequencies, fitted peaks, quality flags | ZIP member range reads; CC BY-NC-ND 3.0 | #50 |
+| `wglc-daily-density` | Daily lightning density on 0.5 degree cells | Bounded remote HDF5/NetCDF ranges; redistribution terms unresolved | [#53](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/53) |
 
 See [federated reads](federated-read.md) for all six routes and historical
 canaries. The pinned aggregate runner admits only OMNI, INTERMAGNET
@@ -93,6 +93,13 @@ The catalog and issue links are the initial graph of sources, observables,
 methods and research questions. A future index/graph should derive from
 these versioned records when an actual query requires it, not become a
 second manually maintained authority.
+
+The existing offline QA checks the exact multiset of IDs in the two
+implemented-route tables against the executable scientific catalog and a
+mocked invocation of the actual collector, including Radar. Add or remove
+the corresponding table IDs in the same change as an adapter. These tests
+also check relative file links. They do not prove live health, historical
+coverage, correctness of descriptions, remote links or deployment state.
 
 ## Status vocabulary
 
