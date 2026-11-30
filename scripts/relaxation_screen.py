@@ -102,7 +102,10 @@ def screen(result, train_ids, holdout_ids, warmup_hours):
         "schema_version": 1,
         "method": "omni-relaxation-input-screen-v1",
         "status": "INPUTS_REQUIRE_REVIEW"
-        if all(w["scored_rows"] for w in windows)
+        if all(
+            any(w["scored_rows"] for w in windows if w["partition"] == group)
+            for group in ("train", "holdout")
+        )
         else "INSUFFICIENT_INPUTS",
         "inference": "NONE",
         "plan_sha256": compiled["plan_sha256"],

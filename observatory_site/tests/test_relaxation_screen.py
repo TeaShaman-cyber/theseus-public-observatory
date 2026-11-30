@@ -44,11 +44,11 @@ def fixture():
     return ex.execute(plan(*selections), lambda _: next(it))
 
 
-def split_train_fixture():
+def split_train_fixture(cut=4):
     original = fixture()
     train, holdout = original["plan"]["selections"]
     receipt = original["inputs"][0]["receipt"]
-    first = {**train, "id": "train-a", "end": "2024-01-01T04:00:00Z"}
+    first = {**train, "id": "train-a", "end": f"2024-01-01T{cut:02d}:00:00Z"}
     second = {**train, "id": "train-b", "start": first["end"]}
 
     def part(sel, rows):
@@ -62,8 +62,8 @@ def split_train_fixture():
 
     inputs = iter(
         [
-            part(first, receipt["rows"][:4]),
-            part(second, receipt["rows"][4:]),
+            part(first, receipt["rows"][:cut]),
+            part(second, receipt["rows"][cut:]),
             original["inputs"][1]["receipt"],
         ]
     )
@@ -127,3 +127,8 @@ class RelaxationScreenTests(unittest.TestCase):
     def test_adjacent_holdout_never_inherits_train_state(self):
         r = screen(split_train_fixture(), ["train-a"], ["train-b", "test"], 1)
         self.assertEqual([w["scored_rows"] for w in r["windows"][:2]], [3, 1])
+
+    def test_warmup_only_fragment_does_not_invalidate_partition(self):
+        r = screen(split_train_fixture(cut=1), ["train-a", "train-b"], ["test"], 1)
+        self.assertEqual(r["status"], "INPUTS_REQUIRE_REVIEW")
+        self.assertEqual([w["scored_rows"] for w in r["windows"][:2]], [0, 5])
