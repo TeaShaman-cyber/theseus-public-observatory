@@ -515,7 +515,7 @@ Segment lengths are per-selection fragments, not global episode counts.
 Report missing rows, warmup exclusions, scored counts, and raw/scored Dst
 minimum per selection. An excluded minimum is a diagnostic requiring
 review, not a reason to tune exclusions after observing outcomes.
-No scored rows in any selection means INSUFFICIENT_INPUTS; otherwise
+No scored rows in either entire partition means INSUFFICIENT_INPUTS; otherwise
 INPUTS_REQUIRE_REVIEW, never a scientific acceptance or authorization to
 fit. No data reads, interpolation, fitting, new database or scheduler.
 Input SHA256 binds the existing result; it is not an authenticated source
