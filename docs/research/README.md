@@ -5,6 +5,8 @@ It is intentionally small and versioned with the repository.
 
 ## Canonical map
 
+- [Public signal registry / connected access routes](source-registry.md) — start here: source inventory, owning Issues, access modes, and admission workflow.
+
 - [Global physical source queue](global-physical-sources.md) — independent solar, geospace, ELF and atmosphere candidates.
 
 - [Federated scientific reads](federated-read.md) — selective remote queries beside existing exporters.
@@ -16,7 +18,6 @@ It is intentionally small and versioned with the repository.
 - [Methodology](../methodology.md) — collection rules and interpretation boundary.
 - [Space-weather / AI lead ledger](space-weather-llm-leads.md) — leads extracted
   from prior discussions and public sources.
-- [Public signal registry](source-registry.md) — hypothesis-testing inventory, source admission state, and stop criteria.
 - [Daily reports](../../reports/README.md) — dated source-health summaries.
 - [Machine-readable snapshots](../../data/README.md) — public collection output.
 - [Public experiments](../../experiments/public/) — explicitly scoped experiment

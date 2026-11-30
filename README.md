@@ -19,6 +19,11 @@ Current public streams include:
 
 The repository does **not** claim that space weather, astronomy, or any other external signal causes AI or infrastructure behavior. Those relationships remain research questions until tested.
 
+See the [source registry and access routes](docs/research/source-registry.md)
+for the full inventory, including direct scientific reads, SQL projections,
+and experiment-only sources. The registry links to owning research
+Issues and actual access contracts where established.
+
 ## Data Flow
 
 ```text

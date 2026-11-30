@@ -8,6 +8,92 @@ itself.
 
 Issue #14 governs this registry.
 
+## Connected and evaluated access routes
+
+Start here to find a source, its access code and research Issue. Inventory
+reconciled against main 3ea05bd95385225d03634a2d89167dca28b30b04
+and prior admission receipts on 2026-11-30. Configuration and prior acceptance
+do not establish current provider health. Original admission Issues for
+legacy collectors are unknown; registry and consumer Issues are linked.
+
+### Scheduled collection and SQL projections
+
+| Source | Access / code | Retention | Issue / evidence |
+|---|---|---|---|
+| OpenAI, GitHub, Hugging Face status (3 streams) | [Hourly collector](../../scripts/collect-public-status.mjs) | Canonical daily JSONL; rebuildable DuckDB | [#14](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/14), [#11](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/11) consumer |
+| NOAA planetary K and R/S/G scales (2 streams) | Same collector, SWPC JSON | Canonical daily JSONL | #14, #11 consumer |
+| USNO Sun/Moon, lunar phases, eclipses (3 streams) | [Astronomy adapter](../../scripts/astronomy.mjs) | Canonical JSONL; observer date separate from receipt | #14; audited latest snapshot has three failed USNO receipts |
+| Cloudflare Radar Origins (8 streams, 4 providers x 2 metrics) | [Radar adapter](../../scripts/radar-collection.mjs), hourly collector | Validated window-relative samples, CC BY-NC 4.0, DuckDB projection | [#25](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/25), [#29](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/29); PR #30, run 46133495168 |
+| Git journal SQL projection | [Supabase projection](../../experiments/supabase-projection/README.md), pg_cron | Derived PostgreSQL, documented 15-minute refresh | [#35](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/35) |
+| OpenAI/GitHub independent probes | Same Supabase documentation | Separate receipt series, 5-minute pilot accepted 2026-11-28 | #35 |
+| INTERMAGNET IRT/KAK provisional capture | Same Supabase documentation, [reconciliation](../../scripts/magnetic_read.py) | Private append-only buffer, seven-day pilot; six-hour windows + 72-hour revisit | [#47](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/47); continuing cadence not rechecked |
+
+[Collection workflow](../../.github/workflows/collect.yml).
+[Archive/storage contract](archive-storage.md): private object storage and
+disposable analytical projections. A cache is not independent source evidence.
+
+### Direct scientific reads (implemented)
+
+The existing CLI is the machine-readable contract for fields, units,
+selection bounds, quality classes and rights. Offline discovery:
+
+    python3 scripts/science_read.py --catalog
+    python3 scripts/science_read.py --describe nasa-omni-hourly
+
+| Source ID | Observable / support | Access and retention | Owning Issue |
+|---|---|---|---|
+| nasa-omni-hourly | Bz, speed, Dst; hourly UTC | Direct CDAWeb HAPI; Dst rights require care | [#44](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/44), #100 |
+| gfz-kp-ap | Definitive Kp/ap, UTC 3h | Small Git snapshot; private remote Parquet | [#41](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/41), #44 |
+| intermagnet-minute | XYZ/F nT, UTC minute; station and quality | Direct HAPI, research conditions; private capture separately above | #47, #44 |
+| schumann-nck-frequency | Three modes, Hz, half-hour labels | Versioned Zenodo text, CC BY 4.0 | [#50](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/50) |
+| schumann-sierra-nevada | Mode frequencies, fitted peaks, quality flags | ZIP member range reads; CC BY-NC-ND 3.0 | #50 |
+| wglc-daily-density | Daily lightning density on 0.5 degree cells | Bounded remote HDF5/NetCDF ranges; redistribution terms unresolved | [#53](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/53) |
+
+See [federated reads](federated-read.md) for all six routes and historical
+canaries. The pinned aggregate runner admits only OMNI, INTERMAGNET
+and NCK; the other routes use individual CLI reads. Discovery is not
+live availability or full archive coverage.
+
+### Experiment-only and recovered inputs
+
+These are not scheduled collectors or general-purpose database adapters.
+
+| Dataset | Existing evidence / access | Owning work |
+|---|---|---|
+| GWOSC GW150914 | [Historical source manifest](../../experiments/historical/tid-recovery/source-manifest.json), pinned 32s HDF5 inputs | [#76](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/76), [#86](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/86); cohort #88 open |
+| EPICA ice core, NOAA NCEI study 6080 | Same manifest, exact Git text snapshot | #76, recovered candidate only |
+| Quasar absorption, CDS VizieR J/MNRAS/345/609 | Same manifest, exact Git TSV tables | #76, recovered candidate only |
+| Daya Bay v1.0.0 | Same manifest, versioned publisher archive, not full mirror | #76, recovered candidate only |
+| Bayreuth EIS six spectra | [Versioned CC BY 4.0 inputs and offline replay](https://github.com/TeaShaman-cyber/theseus-math-research-lab/tree/9e0d22096e7f43137980e9c392e7fe36322afca5/research/digamma-symmetric-minimum/experiments/eis-2026-11-30), DOI 10.5281/zenodo.10794584 | [math #210](https://github.com/TeaShaman-cyber/theseus-math-research-lab/issues/210), math PR #218 merged; no Observatory DB projection |
+| Panasonic 92-cell EIS/pulse | [DOI 10.5281/zenodo.8369275](https://doi.org/10.5281/zenodo.8369275), [cohort](https://github.com/TeaShaman-cyber/theseus-math-research-lab/issues/210#issuecomment-7287666968) and [pulse](https://github.com/TeaShaman-cyber/theseus-math-research-lab/issues/210#issuecomment-7287832080) source links, hashes, scripts and derived metrics; no raw redistribution (license unspecified) | math #210; bounded one-off retrieval, not registered adapter |
+
+### Growing the catalog through research
+
+1. Open or reuse a bounded research Issue: question, needed observables,
+   conditions/units, controls, success and stop criteria.
+2. Discover sources; record provider/product, rights, coverage, temporal
+   or experimental support, cost, and source/consumer link.
+   A lead is not an implemented route.
+3. Choose the smallest sufficient access mode: direct selective read for a
+   durable archive; scheduled exporter for ephemeral data; permitted
+   immutable snapshot for exact reproduction; bounded hot SQL/Parquet
+   projection for repeated cross-source queries. Reuse GitHub Actions,
+   Supabase and existing analytical tools rather than create a new service.
+4. Implement only what the question needs. Bind input identity (source
+   version, selection, schema, units, digest) and code revision to the
+   experiment; verify actual readback, failure handling and idempotence
+   where relevant. Check storage/transfer cost and cleanup ownership.
+5. Update this registry with route, code/contract link, owning Issue,
+   retention policy and observed acceptance evidence in the same change.
+   Keep unsuccessful/parked routes and reason. If rights are unclear or
+   restrictive, retain source links and selection recipes, not prohibited
+   copies; do not block scientific exploration merely to mirror a dataset.
+
+The catalog and issue links are the initial graph of sources, observables,
+methods and research questions. A future index/graph should derive from
+these versioned records when an actual query requires it, not become a
+second manually maintained authority.
+
 ## Status vocabulary
 
 - `ACCEPTED` — collected on current main under a defined source-health contract.
@@ -393,7 +479,7 @@ time-series, provenance, control, and statistical verification layer.
 
 ### Cloudflare Radar Origins — infrastructure pressure proxy
 
-- **Status:** hosted schema pilot verified (#25); canonical hourly collection candidate (#29).
+- **Status:** ACCEPTED for canonical hourly collection (#29, PR #30); hosted run 46133495168 verified 8 Radar receipts and 728 samples.
 - **Authority:** Cloudflare Radar HTTP origin observations, not OpenAI internal telemetry.
 - **Routes:** https://developers.cloudflare.com/api/resources/radar/subresources/origins/ ;
   https://developers.cloudflare.com/radar/get-started/first-request/
@@ -402,12 +488,12 @@ time-series, provenance, control, and statistical verification layer.
 - **Units/type:** provider normalization, aggregation interval, time range and sample timestamps
   must remain attached; a normalized value is not an absolute request count.
 - **Pilot cadence:** manual, at most one catalogue plus two 1-day/15-minute series for each
-  of four supported providers. Hourly collection candidate (#29) uses eight fixed provider/metric requests; admission requires hosted collection readback.
+  of four supported providers. Hourly collection (#29) uses eight fixed provider/metric requests; initial hosted readback verified.
 - **Time semantics:** UTC samples, source update time, collection receipt time are distinct.
 - **Authentication:** repository secret `CLOUDFLARE_RADAR_TOKEN` (Account / Radar / Read);
   never pass credentials in arguments, URLs, artifacts or logs.
 - **Retention:** sanitized schema receipt only (7-day CI artifact); no raw data redistribution
-  until live payload and attribution are reviewed. Canonical candidate #29 stores validated public samples with attribution, not raw API bodies. Radar data is licensed CC BY-NC 4.0
+  until live payload and attribution are reviewed. Accepted #29 stores validated public samples with attribution, not raw API bodies. Radar data is licensed CC BY-NC 4.0
   per https://developers.cloudflare.com/radar/ (noncommercial use with attribution).
   No change to canonical history.
 - **Health:** missing token, HTTP errors, transport failures, malformed/invalid data
@@ -427,4 +513,4 @@ and CONNECTION_FAILURES returned 88 samples in a requested 24h window,
 15-minute interval, MIN0_MAX normalization and lastUpdated 07:30 UTC for
 window ending 09:45 UTC. Partial coverage and upstream lag are not zeros.
 
-Canonical candidate (#29) preserves one snapshot receipt per provider/metric with exact response window, source update and observation timestamps, sample values and coverage, response hash and attribution. MIN0_MAX is a fraction of the response-window maximum; independently normalized overlapping windows must stay separate. The derived DuckDB table radar_window_samples preserves canonical path/line. Raw JSONL and archive observation summary JSON retain all samples. No GPU or tenant inference.
+Canonical collection (#29) preserves one snapshot receipt per provider/metric with exact response window, source update and observation timestamps, sample values and coverage, response hash and attribution. MIN0_MAX is a fraction of the response-window maximum; independently normalized overlapping windows must stay separate. The derived DuckDB table radar_window_samples preserves canonical path/line. Raw JSONL and archive observation summary JSON retain all samples. No GPU or tenant inference.
