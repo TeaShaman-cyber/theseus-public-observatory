@@ -491,3 +491,40 @@ the previous 14-file capture and two-argument worker interface. A receipt
 returned after the durable deadline is rejected, including across suspend. No new
 provider calls were performed in QA; the pinned synthetic fixture
 counts calls across create/resume and rejects conflicting identities.
+
+## Relaxation method input screen (#100)
+
+The first deterministic method-specific audit is an offline library, not a
+second planner or an autonomous scientist:
+
+```python
+from scripts.relaxation_screen import screen
+audit = screen(result, train_ids, holdout_ids, warmup_hours=48)
+```
+
+Here result is the inner research_execute result (research_run's result
+field). The caller must preserve the outer pinned-source receipt and verify
+its identity separately. This audit recompiles the plan, revalidates the
+selected input receipts and hashes, and requires exactly all selections in
+chronological nonoverlapping train/holdout order. Only OMNI hourly Bz,
+speed and Dst selections are admitted. Missing values or whole missing
+intervals split contiguous episodes; each episode loses its fixed warmup.
+Adjacent selections in the same partition carry continuity and warmup
+state across boundaries; the train/holdout boundary always resets state.
+Segment lengths are per-selection fragments, not global episode counts.
+Report missing rows, warmup exclusions, scored counts, and raw/scored Dst
+minimum per selection. An excluded minimum is a diagnostic requiring
+review, not a reason to tune exclusions after observing outcomes.
+No scored rows in either entire partition means INSUFFICIENT_INPUTS; otherwise
+INPUTS_REQUIRE_REVIEW, never a scientific acceptance or authorization to
+fit. No data reads, interpolation, fitting, new database or scheduler.
+Input SHA256 binds the existing result; it is not an authenticated source
+or runtime attestation. Supabase remains the existing private projection
+and archive plane; Kusto/DuckDB remain optional analytical projections.
+Scientific methods and shared-resource coordination require their own
+tested contracts when needed.
+
+Replay of the five retained NASA pilot inputs (math-research-lab#210,
+comment 7284817672) yields 436 train and 325 holdout scored hours, and
+detects the excluded May 2024 minimum: -406 nT raw versus -198 nT scored.
+This is a retrospective replay, not an independent experiment.
