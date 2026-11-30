@@ -535,7 +535,7 @@ Optional numerical library, with separately pinned dependencies and fixture CI:
 
 ```sh
 python3.13 -m venv /tmp/observatory-relaxation
-/tmp/observatory-relaxation/bin/python -m pip install --only-binary=:all: -r experiments/relaxation/requirements.txt
+/tmp/observatory-relaxation/bin/python -m pip install --require-hashes --only-binary=:all: -r experiments/relaxation/requirements.lock
 /tmp/observatory-relaxation/bin/python -m unittest discover -s experiments/relaxation -v
 ```
 
