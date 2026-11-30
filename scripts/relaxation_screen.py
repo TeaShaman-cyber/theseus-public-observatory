@@ -8,25 +8,31 @@ from scripts import research_plan as rp
 from scripts import science_read as science
 
 
-def partition(rows, warmup):
+def partition(rows, warmup, state):
     segments = []
-    previous = None
+    scored = []
+    previous, length = state
     for row in sorted(rows, key=lambda row: ex.utc(row["interval_start"])):
         stamp = ex.utc(row["interval_start"])
         if any(row[k] is None for k in ("bz", "speed", "dst")):
-            previous = None
+            previous, length = None, 0
             continue
         if previous is None or stamp - previous != timedelta(hours=1):
+            length = 0
+            segments.append([])
+        elif not segments:
             segments.append([])
         segments[-1].append(row)
+        if length >= warmup:
+            scored.append(row)
+        length += 1
         previous = stamp
-    scored = [row for segment in segments for row in segment[warmup:]]
-    return segments, scored
+    return segments, scored, (previous, length)
 
 
-def summarize(receipt, warmup):
+def summarize(receipt, warmup, state):
     rows = receipt["rows"]
-    segments, scored = partition(rows, warmup)
+    segments, scored, state = partition(rows, warmup, state)
     valid = sum(map(len, segments))
     raw_min = min((r["dst"] for r in rows if r["dst"] is not None), default=None)
     scored_min = min((r["dst"] for r in scored), default=None)
@@ -39,7 +45,7 @@ def summarize(receipt, warmup):
         "scored_dst_min": scored_min,
         "min_excluded": raw_min is not None
         and (scored_min is None or scored_min > raw_min),
-    }
+    }, state
 
 
 def screen(result, train_ids, holdout_ids, warmup_hours):
@@ -68,6 +74,7 @@ def screen(result, train_ids, holdout_ids, warmup_hours):
         science.FIELDS, science.MAX_BYTES, science.MAX_WINDOW_DAYS
     )
     windows = []
+    state = (None, 0)
     for selection, entry in zip(selections, result["inputs"], strict=True):
         if (
             selection["source"] != "nasa-omni-hourly"
@@ -80,12 +87,15 @@ def screen(result, train_ids, holdout_ids, warmup_hours):
         sha = ex.check_receipt(receipt, selection, catalog[selection["source"]])
         if sha != entry["receipt_sha256"] or receipt["coverage"] != entry["coverage"]:
             raise ValueError("receipt identity mismatch")
+        if entry["id"] == holdout_ids[0]:
+            state = (None, 0)
+        summary, state = summarize(receipt, warmup_hours, state)
         windows.append(
             {
                 "id": entry["id"],
                 "partition": "train" if entry["id"] in train_ids else "holdout",
                 "receipt_sha256": sha,
-                **summarize(receipt, warmup_hours),
+                **summary,
             }
         )
     return {

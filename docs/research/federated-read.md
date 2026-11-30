@@ -509,6 +509,9 @@ selected input receipts and hashes, and requires exactly all selections in
 chronological nonoverlapping train/holdout order. Only OMNI hourly Bz,
 speed and Dst selections are admitted. Missing values or whole missing
 intervals split contiguous episodes; each episode loses its fixed warmup.
+Adjacent selections in the same partition carry continuity and warmup
+state across boundaries; the train/holdout boundary always resets state.
+Segment lengths are per-selection fragments, not global episode counts.
 Report missing rows, warmup exclusions, scored counts, and raw/scored Dst
 minimum per selection. An excluded minimum is a diagnostic requiring
 review, not a reason to tune exclusions after observing outcomes.

@@ -44,6 +44,32 @@ def fixture():
     return ex.execute(plan(*selections), lambda _: next(it))
 
 
+def split_train_fixture():
+    original = fixture()
+    train, holdout = original["plan"]["selections"]
+    receipt = original["inputs"][0]["receipt"]
+    first = {**train, "id": "train-a", "end": "2024-01-01T04:00:00Z"}
+    second = {**train, "id": "train-b", "start": first["end"]}
+
+    def part(sel, rows):
+        return {
+            **receipt,
+            "window": {k: sel[k] for k in ("start", "end")},
+            "rows": rows,
+            "slice_sha256": rp.digest(rows),
+            "expected_rows": len(rows),
+        }
+
+    inputs = iter(
+        [
+            part(first, receipt["rows"][:4]),
+            part(second, receipt["rows"][4:]),
+            original["inputs"][1]["receipt"],
+        ]
+    )
+    return ex.execute(plan(first, second, holdout), lambda _: next(inputs))
+
+
 class RelaxationScreenTests(unittest.TestCase):
     def test_gap_resets_warmup_and_reports_lost_extreme(self):
         r = screen(fixture(), ["train"], ["test"], 1)
@@ -88,3 +114,16 @@ class RelaxationScreenTests(unittest.TestCase):
                 r["inputs"].reverse()
             with self.assertRaises(ValueError):
                 screen(r, ["train"], ["test"], 1)
+
+    def test_adjacent_train_windows_share_warmup(self):
+        r = screen(split_train_fixture(), ["train-a", "train-b"], ["test"], 3)
+        self.assertEqual([w["scored_rows"] for w in r["windows"][:2]], [1, 2])
+        self.assertEqual(r["windows"][1]["warmup_excluded"], 0)
+
+    def test_warmup_continues_across_short_first_window(self):
+        r = screen(split_train_fixture(), ["train-a", "train-b"], ["test"], 5)
+        self.assertEqual([w["scored_rows"] for w in r["windows"][:2]], [0, 1])
+
+    def test_adjacent_holdout_never_inherits_train_state(self):
+        r = screen(split_train_fixture(), ["train-a"], ["train-b", "test"], 1)
+        self.assertEqual([w["scored_rows"] for w in r["windows"][:2]], [3, 1])
