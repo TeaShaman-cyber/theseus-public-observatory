@@ -558,7 +558,8 @@ bin masses via regularized incomplete beta), and variable decay
 approximation, not the full pressure-corrected physical model.
 Fit free intercept and nonnegative gains using train-only NNLS;
 select candidate within each family on training RMSE, then score
-all families on holdout, both pooled and per window. No winning
+all families on holdout, both pooled and per window; windows with zero
+scored rows have null metrics, not zero error. No winning
 model or statistical significance is inferred. Record input audit,
 configuration digest, runtime package versions; caller retains
 exact method Git revision and outer input receipt separately.

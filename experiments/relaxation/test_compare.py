@@ -7,7 +7,7 @@ from scipy.special import beta as beta_fn
 
 from observatory_site.tests.test_relaxation_screen import fixture, split_train_fixture
 from scripts import research_plan as rp
-from scripts.relaxation_compare import beta_weights, compare, rc
+from scripts.relaxation_compare import beta_weights, compare, metrics, rc
 
 
 class CompareTests(unittest.TestCase):
@@ -118,3 +118,13 @@ class CompareTests(unittest.TestCase):
         self.assertAlmostEqual(model["fit"]["gains"][0], 3.0)
         self.assertAlmostEqual(model["fit"]["intercept"], 10.0)
         self.assertLess(model["holdout"]["rmse"], 1e-10)
+
+    def test_empty_window_metrics_are_unknown_not_zero(self):
+        self.assertEqual(metrics(np.array([])), {"n": 0, "rmse": None, "mae": None})
+
+    def test_warmup_only_train_fragment_keeps_same_fits(self):
+        first = compare(fixture(), ["train"], ["test"], 1)
+        second = compare(
+            split_train_fixture(cut=1), ["train-a", "train-b"], ["test"], 1
+        )
+        self.assertEqual(first["models"], second["models"])

@@ -109,6 +109,8 @@ def fit(x, y):
 
 
 def metrics(e):
+    if len(e) == 0:
+        return {"n": 0, "rmse": None, "mae": None}
     return {
         "n": len(e),
         "rmse": float(np.sqrt(np.mean(e**2))),
