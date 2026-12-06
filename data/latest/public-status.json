@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-05T20:37:49.453Z",
+  "collected_at": "2026-12-06T02:23:40.801Z",
   "run": {
-    "github_run_id": "47566517093",
+    "github_run_id": "47597980364",
     "github_run_attempt": 1,
     "github_repository": "TeaShaman-cyber/theseus-public-observatory",
     "github_workflow": "Collect public observatory data",
     "github_ref": "refs/heads/main",
-    "github_sha": "f19f4215d5a35fe6b7775043fc82a09051603d50",
+    "github_sha": "6973b8e67b279195bd62823823c5bf8f078b2c27",
     "collector": "collect-public-status-v1"
   },
   "sources": [
@@ -19,9 +19,9 @@
       "adapter": "statuspage-status-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 233,
+      "latency_ms": 340,
       "content_type": "application/json",
-      "payload_sha256": "85bcf5c197fba87046418ac260546034e81708467ac9a711b77b8c512128a4e7",
+      "payload_sha256": "506d321649515c6e893758798e4a39f11e16bd4e16faea97dd0c6e06260b2fc2",
       "transport": {
         "status": "ok"
       },
@@ -32,8 +32,8 @@
         "status": "available"
       },
       "summary": {
-        "indicator": "none",
-        "description": "All Systems Operational",
+        "indicator": "minor",
+        "description": "Partial System Degradation",
         "page_name": "OpenAI"
       }
     },
@@ -45,9 +45,9 @@
       "adapter": "statuspage-summary-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 119,
+      "latency_ms": 147,
       "content_type": "application/json; charset=utf-8",
-      "payload_sha256": "4ec932fb77504fade82497cf3a46f80ecb24cc2839c02743064b414f9df85870",
+      "payload_sha256": "79b36e83fee1a2ecaef2ce6b557f25ed07471fa5737322c366fbe3dbe93b9d2c",
       "transport": {
         "status": "ok"
       },
@@ -73,7 +73,7 @@
       "adapter": "huggingface-status-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 380,
+      "latency_ms": 448,
       "content_type": "application/json; charset=utf-8",
       "payload_sha256": "14e30b80b42521841a1082c04a632578fed6b73f588b9cbcad6fff61419cf5ff",
       "transport": {
@@ -102,9 +102,9 @@
       "adapter": "noaa-kp-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 261,
+      "latency_ms": 232,
       "content_type": "application/json",
-      "payload_sha256": "8a2afd580f53da854894d3a1d71fbefbae5f91d28b842b9cc8d74b13839a6923",
+      "payload_sha256": "d5713b4599fc6d1b6a32728169043cf48b61fe33daf933d4caea237b12d2dd21",
       "transport": {
         "status": "ok"
       },
@@ -115,11 +115,11 @@
         "status": "available"
       },
       "summary": {
-        "rows": 62,
+        "rows": 56,
         "latest": {
-          "time_tag": "2026-12-05T15:00:00",
-          "Kp": 1,
-          "a_running": 4,
+          "time_tag": "2026-12-05T21:00:00",
+          "Kp": 3.33,
+          "a_running": 18,
           "station_count": 8
         }
       }
@@ -132,9 +132,9 @@
       "adapter": "noaa-scales-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 259,
+      "latency_ms": 229,
       "content_type": "application/json",
-      "payload_sha256": "1d518f8030bf1c6dc5a9e0f296a0380974377fe5340409ded6e18d16eda311c0",
+      "payload_sha256": "502aa9a3a03f5d15f9afcfb354268765b05c428e17cf4b066bababa096a92944",
       "transport": {
         "status": "ok"
       },
@@ -146,8 +146,8 @@
       },
       "summary": {
         "observed": {
-          "DateStamp": "2026-12-04",
-          "TimeStamp": "20:35:00",
+          "DateStamp": "2026-12-05",
+          "TimeStamp": "02:22:00",
           "R": {
             "Scale": "0",
             "Text": "none",
@@ -165,8 +165,8 @@
           }
         },
         "current": {
-          "DateStamp": "2026-12-05",
-          "TimeStamp": "20:35:00",
+          "DateStamp": "2026-12-06",
+          "TimeStamp": "02:22:00",
           "R": {
             "Scale": "0",
             "Text": "none",
@@ -184,8 +184,8 @@
           }
         },
         "forecast": {
-          "DateStamp": "2026-12-05",
-          "TimeStamp": "20:35:00",
+          "DateStamp": "2026-12-06",
+          "TimeStamp": "02:22:00",
           "R": {
             "Scale": null,
             "Text": null,
@@ -198,8 +198,8 @@
             "Prob": "1"
           },
           "G": {
-            "Scale": "1",
-            "Text": "minor"
+            "Scale": "0",
+            "Text": "none"
           }
         }
       }
@@ -208,13 +208,13 @@
       "schema_version": 1,
       "id": "usno_sun_moon",
       "label": "USNO Sun and Moon Data",
-      "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-05&coords=54.7104%2C20.4522&tz=2",
+      "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-06&coords=54.7104%2C20.4522&tz=2",
       "adapter": "usno-sun-moon-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 557,
+      "latency_ms": 572,
       "content_type": "application/json",
-      "payload_sha256": "112cdee44c100d0b9049291e239130c85b6c2dd84caa2cbc1b7bfa6efcc312dc",
+      "payload_sha256": "62b3856114dc6b51667597832998a42c9b13b170757f023eb4bd234a9b3ac707",
       "transport": {
         "status": "ok"
       },
@@ -234,7 +234,7 @@
         },
         "moon": {
           "current_phase": "Waning Crescent",
-          "illumination_percent": 12,
+          "illumination_percent": 7,
           "closest_primary_phase": {
             "day": 9,
             "month": 12,
@@ -243,35 +243,35 @@
             "year": 2026
           },
           "events": {
-            "rise": "04:57",
-            "upper_transit": "09:33",
-            "set": "13:56"
+            "rise": "06:17",
+            "upper_transit": "10:19",
+            "set": "14:10"
           }
         },
         "sun": {
           "events": {
-            "begin_civil_twilight": "07:59",
-            "rise": "08:43",
+            "begin_civil_twilight": "08:01",
+            "rise": "08:45",
             "upper_transit": "12:29",
-            "set": "16:14",
-            "end_civil_twilight": "16:58"
+            "set": "16:13",
+            "end_civil_twilight": "16:57"
           }
         },
         "timezone_offset_hours": 2
       },
-      "observer_local_date": "2026-12-05"
+      "observer_local_date": "2026-12-06"
     },
     {
       "schema_version": 1,
       "id": "usno_moon_phases",
       "label": "USNO Moon Phases",
-      "url": "https://aa.usno.navy.mil/api/moon/phases/date?date=2026-12-05&nump=4",
+      "url": "https://aa.usno.navy.mil/api/moon/phases/date?date=2026-12-06&nump=4",
       "adapter": "usno-moon-phases-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 527,
+      "latency_ms": 522,
       "content_type": "application/json",
-      "payload_sha256": "d412374c1220e0f2f116ddc1e697ee8b0f3432949aa7ef22b9ca2c8e7b570c8d",
+      "payload_sha256": "67ce65799fe1d010876a71e59576bab34c94d1537d3c4101fa1a2c82fa3c6455",
       "transport": {
         "status": "ok"
       },
@@ -314,7 +314,7 @@
           }
         ]
       },
-      "observer_local_date": "2026-12-05"
+      "observer_local_date": "2026-12-06"
     },
     {
       "schema_version": 1,
@@ -324,7 +324,7 @@
       "adapter": "usno-solar-eclipses-v1",
       "ok": true,
       "http_status": 200,
-      "latency_ms": 633,
+      "latency_ms": 611,
       "content_type": "application/json",
       "payload_sha256": "f21891385485ced992622bb4b74c567115a5ec97f24af13aadcffea8b379c8f1",
       "transport": {
@@ -355,7 +355,7 @@
         "event_today": null,
         "local_visibility": "not-provided-by-usno-year-endpoint"
       },
-      "observer_local_date": "2026-12-05"
+      "observer_local_date": "2026-12-06"
     },
     {
       "schema_version": 1,
@@ -366,7 +366,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "d4037a34f86796334d91ce7b282ce2ce319b6119769f6797607a1364b6cd50cd",
+      "payload_sha256": "9907e1d628dabcc60f3cd9316485d905bdedf61867ab5a003f65dd2618465bd8",
       "transport": {
         "status": "ok"
       },
@@ -377,14 +377,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -392,98 +392,6 @@
         "attribution": "Cloudflare Radar",
         "license": "CC BY-NC 4.0",
         "points": [
-          {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.961398
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.94394
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.9465
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.934218
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.921065
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.904286
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.910825
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.885559
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.881305
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.880314
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.897936
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.874194
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.858136
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.838228
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.856315
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.826365
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.814568
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.80007
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.809695
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.784747
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.775275
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.761427
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.768441
-          },
           {
             "measured_at": "2026-12-05T02:15:00Z",
             "value": 0.743028
@@ -747,13 +655,109 @@
           {
             "measured_at": "2026-12-05T18:30:00Z",
             "value": 0.937731
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.908584
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.893538
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.904543
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.867808
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.828009
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.824864
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.779956
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.764692
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.756225
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.766001
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.750222
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.747038
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.752118
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.787421
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.761633
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.73678
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.72165
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.737997
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.713606
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.705969
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.695352
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.724182
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.703002
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.712361
           }
         ],
         "provider": "amazon",
         "metric": "REQUESTS"
       },
-      "latency_ms": 594,
-      "observed_at": "2026-12-05T20:37:52.173062+00:00"
+      "latency_ms": 690,
+      "observed_at": "2026-12-06T02:23:44.340030+00:00"
     },
     {
       "schema_version": 1,
@@ -764,7 +768,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "822885fe065a94825daac53e81dcdf829d962ec13ce73727a6cf5d4f412c04df",
+      "payload_sha256": "025ef38949fd250b50cec1ba734888da4f855aad2d07eac0c7aeb37299fecb68",
       "transport": {
         "status": "ok"
       },
@@ -775,14 +779,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -791,367 +795,371 @@
         "license": "CC BY-NC 4.0",
         "points": [
           {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.11305
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.096358
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.110268
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.104704
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.092817
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.100152
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.107486
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.112797
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.104198
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.12089
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.118614
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.115073
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.116844
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.108245
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.105969
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.100405
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.107992
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.114315
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.119879
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.118614
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.098887
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.095094
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.111786
-          },
-          {
             "measured_at": "2026-12-05T02:15:00Z",
-            "value": 0.11912
+            "value": 0.091332
           },
           {
             "measured_at": "2026-12-05T02:30:00Z",
-            "value": 0.111533
+            "value": 0.085515
           },
           {
             "measured_at": "2026-12-05T02:45:00Z",
-            "value": 0.121396
+            "value": 0.093077
           },
           {
             "measured_at": "2026-12-05T03:00:00Z",
-            "value": 0.120637
+            "value": 0.092496
           },
           {
             "measured_at": "2026-12-05T03:15:00Z",
-            "value": 0.118108
+            "value": 0.090557
           },
           {
             "measured_at": "2026-12-05T03:30:00Z",
-            "value": 0.118614
+            "value": 0.090944
           },
           {
             "measured_at": "2026-12-05T03:45:00Z",
-            "value": 0.108498
+            "value": 0.083188
           },
           {
             "measured_at": "2026-12-05T04:00:00Z",
-            "value": 0.10521
+            "value": 0.080667
           },
           {
             "measured_at": "2026-12-05T04:15:00Z",
-            "value": 0.114568
+            "value": 0.087842
           },
           {
             "measured_at": "2026-12-05T04:30:00Z",
-            "value": 0.115832
+            "value": 0.088811
           },
           {
             "measured_at": "2026-12-05T04:45:00Z",
-            "value": 0.132271
+            "value": 0.101416
           },
           {
             "measured_at": "2026-12-05T05:00:00Z",
-            "value": 0.113556
+            "value": 0.087066
           },
           {
             "measured_at": "2026-12-05T05:15:00Z",
-            "value": 0.455741
+            "value": 0.349428
           },
           {
             "measured_at": "2026-12-05T05:30:00Z",
-            "value": 0.970157
+            "value": 0.743843
           },
           {
             "measured_at": "2026-12-05T05:45:00Z",
-            "value": 0.788821
+            "value": 0.604809
           },
           {
             "measured_at": "2026-12-05T06:00:00Z",
-            "value": 0.260496
+            "value": 0.199729
           },
           {
             "measured_at": "2026-12-05T06:15:00Z",
-            "value": 0.123925
+            "value": 0.095016
           },
           {
             "measured_at": "2026-12-05T06:30:00Z",
-            "value": 0.122155
+            "value": 0.093659
           },
           {
             "measured_at": "2026-12-05T06:45:00Z",
-            "value": 0.11305
+            "value": 0.086678
           },
           {
             "measured_at": "2026-12-05T07:00:00Z",
-            "value": 0.123419
+            "value": 0.094629
           },
           {
             "measured_at": "2026-12-05T07:15:00Z",
-            "value": 0.112544
+            "value": 0.08629
           },
           {
             "measured_at": "2026-12-05T07:30:00Z",
-            "value": 0.126201
+            "value": 0.096762
           },
           {
             "measured_at": "2026-12-05T07:45:00Z",
-            "value": 0.120637
+            "value": 0.092496
           },
           {
             "measured_at": "2026-12-05T08:00:00Z",
-            "value": 0.134547
+            "value": 0.103161
           },
           {
             "measured_at": "2026-12-05T08:15:00Z",
-            "value": 0.122661
+            "value": 0.094047
           },
           {
             "measured_at": "2026-12-05T08:30:00Z",
-            "value": 0.249368
+            "value": 0.191196
           },
           {
             "measured_at": "2026-12-05T08:45:00Z",
-            "value": 0.126201
+            "value": 0.096762
           },
           {
             "measured_at": "2026-12-05T09:00:00Z",
-            "value": 0.135306
+            "value": 0.103742
           },
           {
             "measured_at": "2026-12-05T09:15:00Z",
-            "value": 0.125695
+            "value": 0.096374
           },
           {
             "measured_at": "2026-12-05T09:30:00Z",
-            "value": 0.104704
+            "value": 0.080279
           },
           {
             "measured_at": "2026-12-05T09:45:00Z",
-            "value": 0.168943
+            "value": 0.129533
           },
           {
             "measured_at": "2026-12-05T10:00:00Z",
-            "value": 0.13303
+            "value": 0.101997
           },
           {
             "measured_at": "2026-12-05T10:15:00Z",
-            "value": 0.120637
+            "value": 0.092496
           },
           {
             "measured_at": "2026-12-05T10:30:00Z",
-            "value": 0.120384
+            "value": 0.092302
           },
           {
             "measured_at": "2026-12-05T10:45:00Z",
-            "value": 0.122661
+            "value": 0.094047
           },
           {
             "measured_at": "2026-12-05T11:00:00Z",
-            "value": 0.11482
+            "value": 0.088036
           },
           {
             "measured_at": "2026-12-05T11:15:00Z",
-            "value": 0.112291
+            "value": 0.086097
           },
           {
             "measured_at": "2026-12-05T11:30:00Z",
-            "value": 0.11735
+            "value": 0.089975
           },
           {
             "measured_at": "2026-12-05T11:45:00Z",
-            "value": 0.115832
+            "value": 0.088811
           },
           {
             "measured_at": "2026-12-05T12:00:00Z",
-            "value": 0.117097
+            "value": 0.089781
           },
           {
             "measured_at": "2026-12-05T12:15:00Z",
-            "value": 0.128477
+            "value": 0.098507
           },
           {
             "measured_at": "2026-12-05T12:30:00Z",
-            "value": 0.14087
+            "value": 0.108009
           },
           {
             "measured_at": "2026-12-05T12:45:00Z",
-            "value": 0.147951
+            "value": 0.113438
           },
           {
             "measured_at": "2026-12-05T13:00:00Z",
-            "value": 0.144917
+            "value": 0.111111
           },
           {
             "measured_at": "2026-12-05T13:15:00Z",
-            "value": 0.129489
+            "value": 0.099283
           },
           {
             "measured_at": "2026-12-05T13:30:00Z",
-            "value": 0.125443
+            "value": 0.09618
           },
           {
             "measured_at": "2026-12-05T13:45:00Z",
-            "value": 0.145928
+            "value": 0.111887
           },
           {
             "measured_at": "2026-12-05T14:00:00Z",
-            "value": 0.146181
+            "value": 0.112081
           },
           {
             "measured_at": "2026-12-05T14:15:00Z",
-            "value": 0.132777
+            "value": 0.101803
           },
           {
             "measured_at": "2026-12-05T14:30:00Z",
-            "value": 0.126201
+            "value": 0.096762
           },
           {
             "measured_at": "2026-12-05T14:45:00Z",
-            "value": 0.131512
+            "value": 0.100834
           },
           {
             "measured_at": "2026-12-05T15:00:00Z",
-            "value": 0.116085
+            "value": 0.089005
           },
           {
             "measured_at": "2026-12-05T15:15:00Z",
-            "value": 0.116844
+            "value": 0.089587
           },
           {
             "measured_at": "2026-12-05T15:30:00Z",
-            "value": 0.118361
+            "value": 0.09075
           },
           {
             "measured_at": "2026-12-05T15:45:00Z",
-            "value": 0.107739
+            "value": 0.082606
           },
           {
             "measured_at": "2026-12-05T16:00:00Z",
-            "value": 0.141882
+            "value": 0.108784
           },
           {
             "measured_at": "2026-12-05T16:15:00Z",
-            "value": 1
+            "value": 0.766725
           },
           {
             "measured_at": "2026-12-05T16:30:00Z",
-            "value": 0.145169
+            "value": 0.111305
           },
           {
             "measured_at": "2026-12-05T16:45:00Z",
-            "value": 0.13303
+            "value": 0.101997
           },
           {
             "measured_at": "2026-12-05T17:00:00Z",
-            "value": 0.126454
+            "value": 0.096956
           },
           {
             "measured_at": "2026-12-05T17:15:00Z",
-            "value": 0.138594
+            "value": 0.106263
           },
           {
             "measured_at": "2026-12-05T17:30:00Z",
-            "value": 0.127719
+            "value": 0.097925
           },
           {
             "measured_at": "2026-12-05T17:45:00Z",
-            "value": 0.123419
+            "value": 0.094629
           },
           {
             "measured_at": "2026-12-05T18:00:00Z",
-            "value": 0.131259
+            "value": 0.10064
           },
           {
             "measured_at": "2026-12-05T18:15:00Z",
-            "value": 0.145422
+            "value": 0.111499
           },
           {
             "measured_at": "2026-12-05T18:30:00Z",
-            "value": 0.106474
+            "value": 0.081637
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.081249
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.087066
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.167733
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.09172
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.10413
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.094047
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.084739
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.074268
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.082218
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.077177
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.074268
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.069808
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.06942
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.076595
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.084739
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.07388
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.243165
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 1
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.482257
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.138065
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.075238
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.08377
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.079891
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.101416
           }
         ],
         "provider": "amazon",
         "metric": "CONNECTION_FAILURES"
       },
-      "latency_ms": 625,
-      "observed_at": "2026-12-05T20:37:52.204390+00:00"
+      "latency_ms": 742,
+      "observed_at": "2026-12-06T02:23:44.392805+00:00"
     },
     {
       "schema_version": 1,
@@ -1162,7 +1170,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "77146f17da97d9ea41a55c31553cebf5806b51160be411c849ef222df67ab7a5",
+      "payload_sha256": "aae8d2ca802075f853bd818dc086c05cafb5103c194566620fc096b68524ea9b",
       "transport": {
         "status": "ok"
       },
@@ -1173,14 +1181,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -1188,98 +1196,6 @@
         "attribution": "Cloudflare Radar",
         "license": "CC BY-NC 4.0",
         "points": [
-          {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.952274
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.943847
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.954074
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.938444
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.919283
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.900679
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.9077
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.883554
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.8593
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.853351
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.851478
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.822705
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.813232
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.805567
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.804138
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.790866
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.794805
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.780585
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.797238
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.780219
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.786324
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.786845
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.795142
-          },
           {
             "measured_at": "2026-12-05T02:15:00Z",
             "value": 0.782943
@@ -1543,13 +1459,109 @@
           {
             "measured_at": "2026-12-05T18:30:00Z",
             "value": 0.928501
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.914073
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.909776
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.907973
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.911867
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.895149
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.899491
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.88196
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.875963
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.866679
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.871203
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.855425
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.845013
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.83425
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.834756
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.817906
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.80803
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.793731
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.800154
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.785079
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.775442
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.76535
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.77751
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.76388
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.764729
           }
         ],
         "provider": "google",
         "metric": "REQUESTS"
       },
-      "latency_ms": 608,
-      "observed_at": "2026-12-05T20:37:52.188028+00:00"
+      "latency_ms": 737,
+      "observed_at": "2026-12-06T02:23:44.388491+00:00"
     },
     {
       "schema_version": 1,
@@ -1560,7 +1572,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "9f037993f03d5bc0587f06877f4a489d9774ea3e4cda1ec9ccf5ef011487471e",
+      "payload_sha256": "3eec060ad756fd8849d5772f1957db3bc8fcce55444ccc0d38674aac0c98df7f",
       "transport": {
         "status": "ok"
       },
@@ -1571,14 +1583,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -1586,98 +1598,6 @@
         "attribution": "Cloudflare Radar",
         "license": "CC BY-NC 4.0",
         "points": [
-          {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.339161
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.305944
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.323427
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.391608
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.351399
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.321678
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.351399
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.382867
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.34965
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.354895
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.333916
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.444056
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.402098
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.438811
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.433566
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.491259
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.505245
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.47028
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.585664
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.466783
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.522727
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.477273
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.562937
-          },
           {
             "measured_at": "2026-12-05T02:15:00Z",
             "value": 0.56993
@@ -1941,13 +1861,109 @@
           {
             "measured_at": "2026-12-05T18:30:00Z",
             "value": 0.391608
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.372378
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.424825
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.358392
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.325175
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.382867
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.314685
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.372378
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.332168
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.27972
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.328671
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.325175
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.325175
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.333916
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.339161
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.326923
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.346154
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.342657
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.347902
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.40035
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.395105
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.374126
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.381119
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.417832
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.449301
           }
         ],
         "provider": "google",
         "metric": "CONNECTION_FAILURES"
       },
-      "latency_ms": 681,
-      "observed_at": "2026-12-05T20:37:52.261580+00:00"
+      "latency_ms": 675,
+      "observed_at": "2026-12-06T02:23:44.326783+00:00"
     },
     {
       "schema_version": 1,
@@ -1958,7 +1974,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "91cf51dbcbed6c63f94682a818091d6d1afed605db3333f0cbb5757592eda9de",
+      "payload_sha256": "b43a5c59abc0ef7179679b7da48d7154c025a80ae4b05db797657d39a7b87208",
       "transport": {
         "status": "ok"
       },
@@ -1969,14 +1985,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -1984,98 +2000,6 @@
         "attribution": "Cloudflare Radar",
         "license": "CC BY-NC 4.0",
         "points": [
-          {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.9129
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.897049
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.899208
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.873814
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.853443
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.837463
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.838516
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.808878
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.775722
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.76209
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.76059
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.729772
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.720224
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.71869
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.708862
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.695146
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.703244
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.688978
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.71031
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.692723
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.707066
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.70658
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.704539
-          },
           {
             "measured_at": "2026-12-05T02:15:00Z",
             "value": 0.698845
@@ -2339,13 +2263,109 @@
           {
             "measured_at": "2026-12-05T18:30:00Z",
             "value": 0.863686
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.849354
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.85012
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.850203
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.855096
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.828793
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.81535
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.797029
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.782596
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.771967
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.768886
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.75132
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.739718
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.736214
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.746813
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.727212
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.698772
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.680837
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.674914
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.65471
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.646018
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.638157
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.641977
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.630688
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.626718
           }
         ],
         "provider": "microsoft",
         "metric": "REQUESTS"
       },
-      "latency_ms": 641,
-      "observed_at": "2026-12-05T20:37:52.813708+00:00"
+      "latency_ms": 508,
+      "observed_at": "2026-12-06T02:23:44.834922+00:00"
     },
     {
       "schema_version": 1,
@@ -2356,7 +2376,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "08bd7302821022e32d427fca6ef26ec5959d67a3a3c6f54b408a338f8ce4f5c7",
+      "payload_sha256": "e4941783fbd913961186b2229b506a2612cb05929b0d7dbf68cb9d99f64ebf6e",
       "transport": {
         "status": "ok"
       },
@@ -2367,14 +2387,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -2382,98 +2402,6 @@
         "attribution": "Cloudflare Radar",
         "license": "CC BY-NC 4.0",
         "points": [
-          {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.356589
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.399225
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.370155
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.319767
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.362403
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.302326
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.344961
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.346899
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.315891
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.364341
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.352713
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.331395
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.321705
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.323643
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.331395
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.290698
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.253876
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.277132
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.263566
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.286822
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.24031
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.286822
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.292636
-          },
           {
             "measured_at": "2026-12-05T02:15:00Z",
             "value": 0.352713
@@ -2737,13 +2665,109 @@
           {
             "measured_at": "2026-12-05T18:30:00Z",
             "value": 0.257752
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.296512
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.255814
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.267442
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.277132
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.277132
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.265504
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.253876
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.253876
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.306202
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.275194
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.263566
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.296512
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.306202
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.277132
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.226744
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.335271
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.224806
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.310078
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.267442
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.281008
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.286822
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.265504
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.261628
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.24031
           }
         ],
         "provider": "microsoft",
         "metric": "CONNECTION_FAILURES"
       },
-      "latency_ms": 567,
-      "observed_at": "2026-12-05T20:37:52.754893+00:00"
+      "latency_ms": 517,
+      "observed_at": "2026-12-06T02:23:44.857535+00:00"
     },
     {
       "schema_version": 1,
@@ -2754,7 +2778,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "987e96b1eb67a9ebdfb87faf8212d2f221b9c5fdb828fd2c9e7fe313f60a51ea",
+      "payload_sha256": "fec17257836114e194cea92bfeacbae63a27564ae8f64c60b96bd2cdbb11f8f8",
       "transport": {
         "status": "ok"
       },
@@ -2765,14 +2789,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -2780,98 +2804,6 @@
         "attribution": "Cloudflare Radar",
         "license": "CC BY-NC 4.0",
         "points": [
-          {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.951508
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.942945
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.955558
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.94505
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.939716
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.923802
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.930736
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.896385
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.892521
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.882979
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.906086
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.882892
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.872975
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.880629
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.880067
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.878957
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.869198
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.87394
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.89836
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.894857
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.907441
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.899902
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.916551
-          },
           {
             "measured_at": "2026-12-05T02:15:00Z",
             "value": 0.927435
@@ -3135,13 +3067,109 @@
           {
             "measured_at": "2026-12-05T18:30:00Z",
             "value": 0.968777
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.950845
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.958182
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 0.933619
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.920501
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.919377
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.926945
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.912919
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.913957
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.920919
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.919247
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.90636
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.892983
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.889667
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.911852
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.882244
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.871994
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.864845
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.875151
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.865666
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.863057
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.863432
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.867728
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.875094
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.871692
           }
         ],
         "provider": "oracle",
         "metric": "REQUESTS"
       },
-      "latency_ms": 475,
-      "observed_at": "2026-12-05T20:37:52.679328+00:00"
+      "latency_ms": 496,
+      "observed_at": "2026-12-06T02:23:44.884719+00:00"
     },
     {
       "schema_version": 1,
@@ -3152,7 +3180,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "application/json;charset=UTF-8",
-      "payload_sha256": "40d485556f11484acaafa2678e9c6d83bded19a267f75a685726f6394a2ce039",
+      "payload_sha256": "a58f597d8dca2ea21e75d372c981e9800dbb6d5424ab949cb400152b33b08c63",
       "transport": {
         "status": "ok"
       },
@@ -3163,14 +3191,14 @@
         "status": "available"
       },
       "summary": {
-        "samples": 89,
+        "samples": 90,
         "normalization": "MIN0_MAX",
         "agg_interval": "FIFTEEN_MINUTES",
-        "first": "2026-12-04T20:30:00Z",
-        "last": "2026-12-05T18:30:00Z",
-        "last_updated": "2026-12-05T18:30:00Z",
-        "window_start": "2026-12-04T20:30:00Z",
-        "window_end": "2026-12-05T20:30:00Z",
+        "first": "2026-12-05T02:15:00Z",
+        "last": "2026-12-06T00:30:00Z",
+        "last_updated": "2026-12-06T00:30:00Z",
+        "window_start": "2026-12-05T02:15:00Z",
+        "window_end": "2026-12-06T02:15:00Z",
         "expected_samples": 97,
         "coverage": "partial",
         "source_unit": "requests",
@@ -3179,367 +3207,371 @@
         "license": "CC BY-NC 4.0",
         "points": [
           {
-            "measured_at": "2026-12-04T20:30:00Z",
-            "value": 0.169014
-          },
-          {
-            "measured_at": "2026-12-04T20:45:00Z",
-            "value": 0.225352
-          },
-          {
-            "measured_at": "2026-12-04T21:00:00Z",
-            "value": 0.140845
-          },
-          {
-            "measured_at": "2026-12-04T21:15:00Z",
-            "value": 0.183099
-          },
-          {
-            "measured_at": "2026-12-04T21:30:00Z",
-            "value": 0.098592
-          },
-          {
-            "measured_at": "2026-12-04T21:45:00Z",
-            "value": 0.084507
-          },
-          {
-            "measured_at": "2026-12-04T22:00:00Z",
-            "value": 0.126761
-          },
-          {
-            "measured_at": "2026-12-04T22:15:00Z",
-            "value": 0.140845
-          },
-          {
-            "measured_at": "2026-12-04T22:30:00Z",
-            "value": 0.098592
-          },
-          {
-            "measured_at": "2026-12-04T22:45:00Z",
-            "value": 0.084507
-          },
-          {
-            "measured_at": "2026-12-04T23:00:00Z",
-            "value": 0.15493
-          },
-          {
-            "measured_at": "2026-12-04T23:15:00Z",
-            "value": 0.112676
-          },
-          {
-            "measured_at": "2026-12-04T23:30:00Z",
-            "value": 0.169014
-          },
-          {
-            "measured_at": "2026-12-04T23:45:00Z",
-            "value": 0.112676
-          },
-          {
-            "measured_at": "2026-12-05T00:00:00Z",
-            "value": 0.098592
-          },
-          {
-            "measured_at": "2026-12-05T00:15:00Z",
-            "value": 0.098592
-          },
-          {
-            "measured_at": "2026-12-05T00:30:00Z",
-            "value": 0.056338
-          },
-          {
-            "measured_at": "2026-12-05T00:45:00Z",
-            "value": 0.084507
-          },
-          {
-            "measured_at": "2026-12-05T01:00:00Z",
-            "value": 0.169014
-          },
-          {
-            "measured_at": "2026-12-05T01:15:00Z",
-            "value": 0.042254
-          },
-          {
-            "measured_at": "2026-12-05T01:30:00Z",
-            "value": 0.126761
-          },
-          {
-            "measured_at": "2026-12-05T01:45:00Z",
-            "value": 0.197183
-          },
-          {
-            "measured_at": "2026-12-05T02:00:00Z",
-            "value": 0.070423
-          },
-          {
             "measured_at": "2026-12-05T02:15:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T02:30:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T02:45:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T03:00:00Z",
-            "value": 0.056338
+            "value": 0.020619
           },
           {
             "measured_at": "2026-12-05T03:15:00Z",
-            "value": 0.112676
+            "value": 0.041237
           },
           {
             "measured_at": "2026-12-05T03:30:00Z",
-            "value": 0.056338
+            "value": 0.020619
           },
           {
             "measured_at": "2026-12-05T03:45:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T04:00:00Z",
-            "value": 0.15493
+            "value": 0.056701
           },
           {
             "measured_at": "2026-12-05T04:15:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T04:30:00Z",
-            "value": 0.056338
+            "value": 0.020619
           },
           {
             "measured_at": "2026-12-05T04:45:00Z",
-            "value": 0.197183
+            "value": 0.072165
           },
           {
             "measured_at": "2026-12-05T05:00:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T05:15:00Z",
-            "value": 0.126761
+            "value": 0.046392
           },
           {
             "measured_at": "2026-12-05T05:30:00Z",
-            "value": 0.366197
+            "value": 0.134021
           },
           {
             "measured_at": "2026-12-05T05:45:00Z",
-            "value": 0.366197
+            "value": 0.134021
           },
           {
             "measured_at": "2026-12-05T06:00:00Z",
-            "value": 0.070423
+            "value": 0.025773
           },
           {
             "measured_at": "2026-12-05T06:15:00Z",
-            "value": 0.126761
+            "value": 0.046392
           },
           {
             "measured_at": "2026-12-05T06:30:00Z",
-            "value": 0.126761
+            "value": 0.046392
           },
           {
             "measured_at": "2026-12-05T06:45:00Z",
-            "value": 0.070423
+            "value": 0.025773
           },
           {
             "measured_at": "2026-12-05T07:00:00Z",
-            "value": 0.084507
+            "value": 0.030928
           },
           {
             "measured_at": "2026-12-05T07:15:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T07:30:00Z",
-            "value": 0.169014
+            "value": 0.061856
           },
           {
             "measured_at": "2026-12-05T07:45:00Z",
-            "value": 0.183099
+            "value": 0.06701
           },
           {
             "measured_at": "2026-12-05T08:00:00Z",
-            "value": 0.169014
+            "value": 0.061856
           },
           {
             "measured_at": "2026-12-05T08:15:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T08:30:00Z",
-            "value": 0.225352
+            "value": 0.082474
           },
           {
             "measured_at": "2026-12-05T08:45:00Z",
-            "value": 0.070423
+            "value": 0.025773
           },
           {
             "measured_at": "2026-12-05T09:00:00Z",
-            "value": 0.070423
+            "value": 0.025773
           },
           {
             "measured_at": "2026-12-05T09:15:00Z",
-            "value": 0.070423
+            "value": 0.025773
           },
           {
             "measured_at": "2026-12-05T09:30:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T09:45:00Z",
-            "value": 0.084507
+            "value": 0.030928
           },
           {
             "measured_at": "2026-12-05T10:00:00Z",
-            "value": 0.197183
+            "value": 0.072165
           },
           {
             "measured_at": "2026-12-05T10:15:00Z",
-            "value": 0.056338
+            "value": 0.020619
           },
           {
             "measured_at": "2026-12-05T10:30:00Z",
-            "value": 0.197183
+            "value": 0.072165
           },
           {
             "measured_at": "2026-12-05T10:45:00Z",
-            "value": 0.084507
+            "value": 0.030928
           },
           {
             "measured_at": "2026-12-05T11:00:00Z",
-            "value": 0.112676
+            "value": 0.041237
           },
           {
             "measured_at": "2026-12-05T11:15:00Z",
-            "value": 0.197183
+            "value": 0.072165
           },
           {
             "measured_at": "2026-12-05T11:30:00Z",
-            "value": 0.070423
+            "value": 0.025773
           },
           {
             "measured_at": "2026-12-05T11:45:00Z",
-            "value": 0.197183
+            "value": 0.072165
           },
           {
             "measured_at": "2026-12-05T12:00:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T12:15:00Z",
-            "value": 0.15493
+            "value": 0.056701
           },
           {
             "measured_at": "2026-12-05T12:30:00Z",
-            "value": 0.464789
+            "value": 0.170103
           },
           {
             "measured_at": "2026-12-05T12:45:00Z",
-            "value": 0.394366
+            "value": 0.14433
           },
           {
             "measured_at": "2026-12-05T13:00:00Z",
-            "value": 1
+            "value": 0.365979
           },
           {
             "measured_at": "2026-12-05T13:15:00Z",
-            "value": 0.28169
+            "value": 0.103093
           },
           {
             "measured_at": "2026-12-05T13:30:00Z",
-            "value": 0.15493
+            "value": 0.056701
           },
           {
             "measured_at": "2026-12-05T13:45:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T14:00:00Z",
-            "value": 0.169014
+            "value": 0.061856
           },
           {
             "measured_at": "2026-12-05T14:15:00Z",
-            "value": 0.225352
+            "value": 0.082474
           },
           {
             "measured_at": "2026-12-05T14:30:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T14:45:00Z",
-            "value": 0.126761
+            "value": 0.046392
           },
           {
             "measured_at": "2026-12-05T15:00:00Z",
-            "value": 0.169014
+            "value": 0.061856
           },
           {
             "measured_at": "2026-12-05T15:15:00Z",
-            "value": 0.112676
+            "value": 0.041237
           },
           {
             "measured_at": "2026-12-05T15:30:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T15:45:00Z",
-            "value": 0.15493
+            "value": 0.056701
           },
           {
             "measured_at": "2026-12-05T16:00:00Z",
-            "value": 0.169014
+            "value": 0.061856
           },
           {
             "measured_at": "2026-12-05T16:15:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T16:30:00Z",
-            "value": 0.253521
+            "value": 0.092784
           },
           {
             "measured_at": "2026-12-05T16:45:00Z",
-            "value": 0.197183
+            "value": 0.072165
           },
           {
             "measured_at": "2026-12-05T17:00:00Z",
-            "value": 0.15493
+            "value": 0.056701
           },
           {
             "measured_at": "2026-12-05T17:15:00Z",
-            "value": 0.140845
+            "value": 0.051546
           },
           {
             "measured_at": "2026-12-05T17:30:00Z",
-            "value": 0.169014
+            "value": 0.061856
           },
           {
             "measured_at": "2026-12-05T17:45:00Z",
-            "value": 0.126761
+            "value": 0.046392
           },
           {
             "measured_at": "2026-12-05T18:00:00Z",
-            "value": 0.126761
+            "value": 0.046392
           },
           {
             "measured_at": "2026-12-05T18:15:00Z",
-            "value": 0.098592
+            "value": 0.036082
           },
           {
             "measured_at": "2026-12-05T18:30:00Z",
-            "value": 0.225352
+            "value": 0.082474
+          },
+          {
+            "measured_at": "2026-12-05T18:45:00Z",
+            "value": 0.072165
+          },
+          {
+            "measured_at": "2026-12-05T19:00:00Z",
+            "value": 0.041237
+          },
+          {
+            "measured_at": "2026-12-05T19:15:00Z",
+            "value": 1
+          },
+          {
+            "measured_at": "2026-12-05T19:30:00Z",
+            "value": 0.231959
+          },
+          {
+            "measured_at": "2026-12-05T19:45:00Z",
+            "value": 0.030928
+          },
+          {
+            "measured_at": "2026-12-05T20:00:00Z",
+            "value": 0.046392
+          },
+          {
+            "measured_at": "2026-12-05T20:15:00Z",
+            "value": 0.046392
+          },
+          {
+            "measured_at": "2026-12-05T20:30:00Z",
+            "value": 0.030928
+          },
+          {
+            "measured_at": "2026-12-05T20:45:00Z",
+            "value": 0.025773
+          },
+          {
+            "measured_at": "2026-12-05T21:00:00Z",
+            "value": 0.051546
+          },
+          {
+            "measured_at": "2026-12-05T21:15:00Z",
+            "value": 0.07732
+          },
+          {
+            "measured_at": "2026-12-05T21:30:00Z",
+            "value": 0.041237
+          },
+          {
+            "measured_at": "2026-12-05T21:45:00Z",
+            "value": 0.046392
+          },
+          {
+            "measured_at": "2026-12-05T22:00:00Z",
+            "value": 0.06701
+          },
+          {
+            "measured_at": "2026-12-05T22:15:00Z",
+            "value": 0.030928
+          },
+          {
+            "measured_at": "2026-12-05T22:30:00Z",
+            "value": 0.041237
+          },
+          {
+            "measured_at": "2026-12-05T22:45:00Z",
+            "value": 0.020619
+          },
+          {
+            "measured_at": "2026-12-05T23:00:00Z",
+            "value": 0.07732
+          },
+          {
+            "measured_at": "2026-12-05T23:15:00Z",
+            "value": 0.036082
+          },
+          {
+            "measured_at": "2026-12-05T23:30:00Z",
+            "value": 0.041237
+          },
+          {
+            "measured_at": "2026-12-05T23:45:00Z",
+            "value": 0.046392
+          },
+          {
+            "measured_at": "2026-12-06T00:00:00Z",
+            "value": 0.06701
+          },
+          {
+            "measured_at": "2026-12-06T00:15:00Z",
+            "value": 0.030928
+          },
+          {
+            "measured_at": "2026-12-06T00:30:00Z",
+            "value": 0.030928
           }
         ],
         "provider": "oracle",
         "metric": "CONNECTION_FAILURES"
       },
-      "latency_ms": 441,
-      "observed_at": "2026-12-05T20:37:52.702756+00:00"
+      "latency_ms": 501,
+      "observed_at": "2026-12-06T02:23:44.894107+00:00"
     }
   ]
 }
