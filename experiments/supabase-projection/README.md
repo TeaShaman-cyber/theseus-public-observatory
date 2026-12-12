@@ -270,3 +270,37 @@ node --test scripts/registry.test.mjs
 
 The report is a first coverage slice, not yet the independent watchdog,
 scheduler health, magnetic validation/coverage or a 30-day readiness verdict.
+
+## Independent NOAA Kp capture — comparison canary (#35)
+
+Apply `noaa_kp_capture.sql` once through the authorized migration route
+after review. This private owner-only stream preserves successful HTTP
+response text (up to 64 KiB), its UTF-8 SHA-256, observation time, provider
+time tag, latest Kp and optional a_running/station_count. The raw body is
+preserved even when the latest row fails validation. No fallback to an
+earlier row; no future measurement tag. Offset-free NOAA tags are UTC.
+This is operational estimated Kp, not definitive GFZ Kp. Historical
+rolling rows remain in the body; only the last row is typed in this slice.
+HTTP failure, invalid size, invalid payload and transport failure are
+explicit outcomes. A usable response is not proof of a fresh measurement.
+No rewrite of Git authority or private data publication.
+
+The fixed endpoint is the same one as the current Git collector. The
+10-second HTTP timeout, no redirects and 64 KiB accepted-body cap constrain
+the capture. The existing 250 MiB database capacity guard stops further
+attempts visibly; the cap is on accepted body, not a network transfer bound.
+At the observed 4.9 KB/body, hourly capture is roughly 43 MB/year of raw
+text before database overhead/compression; worst-case accepted raw body is
+1.5 MiB/day. Measure actual physical growth and quota. No automatic deletion.
+
+Offline integration:
+```sh
+bash experiments/supabase-projection/test_noaa_kp_capture.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+
+Canary: invoke `select observatory_sync.collect_noaa_kp();` as owner,
+independently check the attempt metadata and hash, then activate the
+hourly comparison schedule only after acceptance. Keep existing Git
+collector unchanged until actual cadence and storage/readback evidence
+support a cutover decision. Schedule, backup and continuous admission are
+separate acceptance steps. Never replay fixture inserts in production.
