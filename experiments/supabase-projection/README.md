@@ -326,3 +326,35 @@ with the Git stream; record actual cron executions separately, since manual
 attempts can also occupy a bin. Use `started_at` for attempt bins, `observed_at`
 for receipt freshness and `measured_at` for source freshness. Do not equate
 repeated three-hour source values with new measurements.
+
+## Independent NOAA R/S/G capture (#35/#23)
+
+`noaa_scales_capture.sql` installs an owner-only independent capture of the
+existing NOAA scales endpoint. The accepted response text (maximum 64 KiB)
+and SHA-256 survive parser errors and HTTP error responses within that bound.
+The summary validates the observed/current entries and first forecast with
+separate semantics: measured scale strings 0–5, forecast null allowed, valid
+calendar/time tags, no forecast-only admission. Full additional forecast days
+remain in the raw response, not the normalized summary. Source date/time tags
+are preserved as provider labels, not asserted physical measurement times.
+The old JavaScript parser is unchanged: historical schema mismatches lacked
+raw bodies, and current responses pass its contract. Do not loosen validation
+without a reproducer. The same 250 MiB database guard applies; no deletion,
+new public grants or Git authority change. The 64 KiB cap bounds retained text,
+not network transfer. At the observed 1099 B per response, hourly capture is
+roughly 9.6 MB/year raw before overhead; measure actual growth.
+
+Offline acceptance:
+
+```sh
+bash experiments/supabase-projection/test_noaa_scales_capture.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+
+Apply only reviewed SQL to the existing dedicated project. Invoke
+`select observatory_sync.collect_noaa_scales();` once as owner, then verify the
+persisted attempt, summary and hash independently. After manual acceptance,
+`activate_noaa_scales.sql` schedules an hourly comparison at minute 29 UTC;
+verify cron owner/timezone and first actual run. Stop only that schedule with
+`select cron.unschedule('observatory-noaa-scales');` if needed. No calendar
+expiry; compare actual coverage and resource use after seven days. Do not run
+fixture writes in production. Preserve the existing Git collector.
