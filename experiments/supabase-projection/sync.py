@@ -56,23 +56,38 @@ def request(path, body=None, prefer=None):
 
 
 def sync(rows):
-    for row in rows:
+    if not rows:
+        return
+    path = rows[0]["journal_path"]
+    keys = [row["journal_line"] for row in rows]
+    if any(row["journal_path"] != path for row in rows) or len(set(keys)) != len(keys):
+        raise ValueError("expected distinct rows from one journal day")
+    # Bounded batches preserve the original immutable key and readback contract.
+    for offset in range(0, len(rows), 32):
+        batch = rows[offset : offset + 32]
         request(
             "observatory_journal?on_conflict=journal_path,journal_line",
-            row,
+            batch,
             "resolution=ignore-duplicates,return=minimal",
         )
         query = urlencode(
             {
-                "journal_path": "eq." + row["journal_path"],
-                "journal_line": "eq." + str(row["journal_line"]),
+                "journal_path": "eq." + path,
+                "journal_line": "in.("
+                + ",".join(str(row["journal_line"]) for row in batch)
+                + ")",
                 "select": "*",
+                "limit": len(batch) + 1,
             }
         )
         existing = request("observatory_journal?" + query)
-        if len(existing) != 1:
-            raise ValueError("missing projection readback")
-        verify(row, existing[0])
+        by_line = {row["journal_line"]: row for row in existing}
+        if len(existing) != len(batch) or set(by_line) != {
+            row["journal_line"] for row in batch
+        }:
+            raise ValueError("missing, extra or duplicate projection readback")
+        for row in batch:
+            verify(row, by_line[row["journal_line"]])
 
 
 def main():

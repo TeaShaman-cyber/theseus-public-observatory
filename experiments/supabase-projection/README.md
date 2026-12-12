@@ -13,6 +13,28 @@ governed exe.dev VM, run from the repository:
 python3 experiments/supabase-projection/sync.py --day 2026-11-28 --ref origin/main
 ```
 
+For historical backfill, pin the commit once. The importer sends up to 32
+rows from one day per request, then reads back those exact row keys and checks
+both the source-line hash and parsed receipt. Replaying a day does not overwrite
+existing rows; missing, extra, duplicate or conflicting readback fails. A failed
+batch is not a rollback of preceding successful batches; replay the same day
+from the same commit to reconcile. The first importing commit is retained.
+
+For a bounded full public-history replay (four concurrent day imports):
+
+```sh
+set -euo pipefail
+ref=$(git rev-parse --verify origin/main^{commit})
+git ls-tree -r --name-only "$ref" data |
+  sed -n 's|^data/\([0-9-]*\)/public-status.jsonl$|\1|p' |
+  xargs -r -n1 -P4 sh -c 'python3 experiments/supabase-projection/sync.py --ref "$0" --day "$1"' "$ref"
+```
+
+Compare the successful day and receipt counts to the pinned Git inventory and
+independently query the SQL projection. A current collector may append newer
+rows concurrently; this replay proves only the frozen commit's coverage.
+No private sensor payloads or database dumps belong in the public repository.
+
 Read source health, Radar points and same-run/provider/window paired Pearson
 correlations via the observatory_sources, observatory_radar_points and
 observatory_radar_correlations views. REST paths use the attached Supabase
