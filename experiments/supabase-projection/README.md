@@ -304,3 +304,25 @@ hourly comparison schedule only after acceptance. Keep existing Git
 collector unchanged until actual cadence and storage/readback evidence
 support a cutover decision. Schedule, backup and continuous admission are
 separate acceptance steps. Never replay fixture inserts in production.
+
+After the verified manual canary, `activate_noaa_kp.sql` installs the named
+hourly comparison job at minute 23 (verify cron timezone GMT/UTC and the
+existing cron owner before applying). No calendar expiry; the capture
+function already enforces the 250 MiB guard. Confirm the named job and
+its command, then independently verify a scheduled attempt. Manual canaries
+are not evidence of scheduled execution. To stop only the NOAA schedule,
+use `select cron.unschedule('observatory-noaa-kp');` as its owner; this
+preserves all evidence. Review coverage and size after seven days, not
+an automatic seven-day expiry or a claim of operational readiness.
+
+`activate_status_continuous.sql` documents the separately accepted live
+five-minute status schedule and size guard; retain the older
+`activate_status_probes.sql` as the historical bounded pilot recipe. Do
+not replay the historical pilot for continuous restoration. No change
+to the status schedule is needed when it already matches the contract.
+
+For NOAA, compare completed hourly receipt bins on the same UTC interval
+with the Git stream; record actual cron executions separately, since manual
+attempts can also occupy a bin. Use `started_at` for attempt bins, `observed_at`
+for receipt freshness and `measured_at` for source freshness. Do not equate
+repeated three-hour source values with new measurements.
