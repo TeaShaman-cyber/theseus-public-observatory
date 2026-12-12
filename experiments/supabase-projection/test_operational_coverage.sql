@@ -8,17 +8,17 @@ begin
    raise exception 'incorrect current activation manifest';
  end if;
 end $$;
+create temp table fixture_physical_episodes as
+ select * from observatory_sync.physical_schedule_episodes();
+update fixture_physical_episodes set first_due=case source_id
+ when 'kp' then '2026-01-01 01:23Z'::timestamptz
+ when 'scales' then '2026-01-01 02:29Z'::timestamptz
+ else '2026-01-01 00:17Z'::timestamptz end,
+ active_until=case when window_lag is not null then '2026-01-01 06:00Z'::timestamptz end;
 create or replace function observatory_sync.physical_schedule_episodes()
 returns table(stream_id text,source_id text,job_id bigint,period interval,first_due timestamptz,active_until timestamptz,window_lag interval)
-language sql immutable security invoker set search_path='' as $$
- select * from (values
- ('noaa:kp','kp',10::bigint,interval '1 hour','2026-01-01 01:23Z'::timestamptz,null::timestamptz,null::interval),
- ('noaa:scales','scales',11::bigint,interval '1 hour','2026-01-01 02:29Z'::timestamptz,null::timestamptz,null::interval),
- ('magnetic:irt:fresh','irt',9::bigint,interval '6 hours','2026-01-01 00:17Z'::timestamptz,'2026-01-01 06:00Z'::timestamptz,interval '6 hours'),
- ('magnetic:irt:revisit','irt',9::bigint,interval '6 hours','2026-01-01 00:17Z'::timestamptz,'2026-01-01 06:00Z'::timestamptz,interval '78 hours'),
- ('magnetic:kak:fresh','kak',9::bigint,interval '6 hours','2026-01-01 00:17Z'::timestamptz,'2026-01-01 06:00Z'::timestamptz,interval '6 hours'),
- ('magnetic:kak:revisit','kak',9::bigint,interval '6 hours','2026-01-01 00:17Z'::timestamptz,'2026-01-01 06:00Z'::timestamptz,interval '78 hours')
- ) v;
+language sql stable security invoker set search_path='' as $$
+ select * from pg_temp.fixture_physical_episodes;
 $$;
 insert into observatory_sync.noaa_kp_attempts(started_at,observed_at,http_status,outcome,body,payload_sha256,source_time_tag,measured_at,kp)
 select at,at+interval '1 second',200,'available','fixture',encode(sha256(convert_to('fixture','UTF8')),'hex'),'2026-01-01T00:00:00','2026-01-01 00:00Z'::timestamptz,1.67
