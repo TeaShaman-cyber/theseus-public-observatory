@@ -66,6 +66,29 @@ failure, never a silent overwrite. A new day before the first collector
 commit can therefore report an error until that file exists. A missed day
 outside the two-day lookback needs explicit backfill using sync.py.
 
+### Missing current-day journal correction (#35)
+
+For an existing deployment, `refresh_missing_today.sql` replaces only
+`observatory_sync.refresh()` after acceptance. A 404 for the current UTC day
+with no existing projection rows for that day preserves yesterday's verified
+import, but records `status=error`, `step=today_not_found:YYYY-MM-DD`,
+`error_code=02000` and the actual inserted count. It does not assert upstream
+publication status or fabricate a measurement. A later successful refresh
+imports the newly published day. A 404 for yesterday or a previously known
+current day, non-404 failures, invalid payloads and immutable conflicts still
+roll back the refresh. No schedule, ownership or grant changes are required.
+
+Offline acceptance uses a disposable, network-isolated PostgreSQL 17
+container and typed HTTP fixture responses (not the real extension):
+
+```sh
+bash experiments/supabase-projection/test_refresh_local.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+
+`BASELINE_ONLY=1` reproduces the defect before applying the replacement.
+Never run the fixture SQL against a deployed database. Actual remote HTTP
+behavior and installed function readback are separate deployment checks.
+
 Check job execution separately from its durable refresh verdict:
 ```sql
 select * from observatory_sync.runs order by started_at desc limit 10;
