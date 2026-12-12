@@ -2,7 +2,7 @@
 begin;
 create function observatory_sync.receipt_coverage(
   p_start timestamptz, p_end timestamptz, p_as_of timestamptz
-) returns jsonb language plpgsql stable security invoker
+) returns jsonb language plpgsql volatile security invoker
 set search_path = '' set timezone = 'UTC' as $$
 declare
   result jsonb;
@@ -11,7 +11,7 @@ begin
   if p_start is null or p_end is null or p_as_of is null
      or not isfinite(p_start) or not isfinite(p_end) or not isfinite(p_as_of)
      or p_start >= p_end or p_end-p_start > interval '31 days'
-     or p_end > p_as_of or p_as_of > statement_timestamp()
+     or p_end > p_as_of or p_as_of > clock_timestamp()
      or p_start <> date_bin(interval '1 hour',p_start,epoch)
      or p_end <> date_bin(interval '1 hour',p_end,epoch) then
     raise exception using errcode='22023',message='require complete UTC-hour bounds, at most 31 days, end <= as_of <= now';

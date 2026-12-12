@@ -15,6 +15,7 @@ insert into public.observatory_status_probes(run_started_at,source_id,observed_a
 do $$
 declare report jsonb; s jsonb;
 begin
+ perform observatory_sync.receipt_coverage('2026-01-01 00:00Z','2026-01-01 03:00Z',clock_timestamp());
  report := observatory_sync.receipt_coverage('2026-01-01 00:00Z','2026-01-01 03:00Z','2026-01-01 03:00Z');
  if jsonb_array_length(report->'streams')<>19 then raise exception 'stream inventory wrong'; end if;
  select value into s from jsonb_array_elements(report->'streams') where value->>'stream_id'='git:openai_status';
