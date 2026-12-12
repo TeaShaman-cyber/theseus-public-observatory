@@ -226,3 +226,47 @@ Read-only follow-up: see [federated read documentation](../../docs/research/fede
 The private buffer reconciliation CLI validates payload hashes and
 scientific transport/schema/coverage without changing capture evidence.
 No raw station values are emitted by the reconciliation report.
+
+## Receipt coverage (#9)
+
+`receipt_coverage.sql` installs an owner-only, read-only SQL function in the
+existing private schema. No new evidence tables, scheduler, public API grants
+or private payload export. After reviewing and applying the exact versioned
+SQL, query completed UTC-hour windows of at most 31 days:
+
+```sql
+select observatory_sync.receipt_coverage(
+  '2026-11-29T00:00:00Z', '2026-12-12T00:00:00Z', clock_timestamp());
+```
+
+The report covers the 16 registered public collector source IDs, the aggregate
+Git journal and the two independent status probes. Hourly Git bins use
+`collected_at`; five-minute probe bins use `run_started_at` and exclude probe
+results observed after the specified cutoff. These are nominal receipt bins,
+not exact intended scheduler slots or reconstructed historical publication
+availability. Historical activation dates are not inferred. Choose an
+applicable interval for each stream; don't assess a retired or not-yet-admitted
+source as a live outage. The cutoff is not a historical database snapshot.
+
+`recorded_bins + missing_bins = expected_bins`. Multiple receipts in a bin
+count once toward coverage. For source streams, usable bins contain at least
+one contract-valid receipt; nonusable bins contain receipts but none usable.
+Failed-only and unknown-only bins partition nonusable bins (a bin with both a
+failure and an unknown is classified as failed-only, not an all-failed proof).
+Unknown legacy receipts are not promoted to validated measurements. A valid
+provider status response may itself report a service incident: usable is not
+operational uptime. The aggregate journal has no source-level usable verdict.
+Missing ranges are half-open UTC intervals; latest receipt and latest usable
+receipt are separate and scoped to the requested window. Source measurement
+support and archive availability are separate scientific concerns.
+
+Offline integration acceptance (disposable PostgreSQL 17 image; never execute
+fixture inserts on the hosted database):
+
+```sh
+bash experiments/supabase-projection/test_receipt_coverage.sh LOCAL_POSTGRES17_IMAGE_ID
+node --test scripts/registry.test.mjs
+```
+
+The report is a first coverage slice, not yet the independent watchdog,
+scheduler health, magnetic validation/coverage or a 30-day readiness verdict.
