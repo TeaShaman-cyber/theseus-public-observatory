@@ -468,7 +468,12 @@ zero rates. `available` means at least one selected timestamp is within
 15 minutes of receipt, not that all stations are fresh or scientifically
 validated. `stale` retains valid older rows. Invalid syntax/duplicate keys
 or future selected timestamps reject the response; failures are receipts.
-Unknown station codes with valid row syntax are not persisted.
+Unknown station codes with valid row syntax are not persisted. The explicit
+provider token `None` is missing, never a zero rate; it is omitted only after
+validating the selected station timestamp. Apply `nmdb_missing_marker.sql`
+after `nmdb_capture.sql` for new deployments, or alone for existing deployments
+with the original parser. The fixture covers mixed valid/missing rows,
+missing-only responses and future timestamps. No schedule or grant changes.
 
 The 250 MiB database guard is checked before each capture; the response cap
 bounds parsing, not network transfer. Six full minute series yield at most

@@ -18,13 +18,14 @@ declare
  sample text;
  r observatory_sync.nmdb_attempts%rowtype;
 begin
- sample:='# fixture'||chr(10)||tag||';OULU;100.1'||chr(10)||tag||';SOPO;0'||chr(10)||tag||';ROME;120';
+ sample:='# fixture'||chr(10)||tag||';OULU;100.1'||chr(10)||tag||';SOPO;0'||chr(10)||tag||';ROME;120'||chr(10)||tag||';JUNG;None';
  insert into observatory_sync.fixture_http values('nmdb',200,sample);
  perform observatory_sync.collect_nmdb();
  select * into r from observatory_sync.nmdb_attempts order by started_at desc limit 1;
  if r.outcome is distinct from 'available' or r.selected_rows<>2 or r.inserted_rows<>2
  or r.stations#>>'{NEWK,count}' is distinct from '0'
  or r.stations#>>'{OULU,count}' is distinct from '1'
+ or r.stations#>>'{JUNG,count}' is distinct from '0'
  or r.payload_sha256<>encode(sha256(convert_to(sample,'UTF8')),'hex') then raise exception 'first capture incorrect'; end if;
  perform observatory_sync.collect_nmdb();
  select * into r from observatory_sync.nmdb_attempts order by started_at desc limit 1;
@@ -54,6 +55,14 @@ begin
  perform observatory_sync.collect_nmdb();
  select * into r from observatory_sync.nmdb_attempts order by started_at desc limit 1;
  if r.outcome<>'no_selected_data' or r.selected_rows<>0 then raise exception 'empty selection masked'; end if;
+ update observatory_sync.fixture_http set content=tag||';JUNG;None' where day='nmdb';
+ perform observatory_sync.collect_nmdb();
+ select * into r from observatory_sync.nmdb_attempts order by started_at desc limit 1;
+ if r.outcome<>'no_selected_data' or r.selected_rows<>0 then raise exception 'missing marker became a measurement'; end if;
+ update observatory_sync.fixture_http set content=future_tag||';JUNG;None' where day='nmdb';
+ perform observatory_sync.collect_nmdb();
+ select * into r from observatory_sync.nmdb_attempts order by started_at desc limit 1;
+ if r.outcome<>'invalid_payload' then raise exception 'future missing-marker timestamp accepted'; end if;
  update observatory_sync.fixture_http set status=503 where day='nmdb';
  perform observatory_sync.collect_nmdb();
  select * into r from observatory_sync.nmdb_attempts order by started_at desc limit 1;
