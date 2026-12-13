@@ -1,29 +1,16 @@
 -- One-time operator action after all three live captures are verified.
 -- Independent seven-day pilot; each job self-unschedules on expiry.
 select cron.schedule(
- 'observatory-noaa-kp-forecast','11 */3 * * *',
+ job_name, cadence,
  format($job$do $body$ begin
  if clock_timestamp() >= %L::timestamptz then
-   perform cron.unschedule('observatory-noaa-kp-forecast');
+   perform cron.unschedule(%L);
  else
-   perform observatory_sync.collect_noaa_prospective('kp_forecast');
+   perform observatory_sync.collect_noaa_prospective(%L);
  end if;
- end $body$;$job$,clock_timestamp()+interval '7 days'));
-select cron.schedule(
- 'observatory-noaa-forecast-bulletin','13 */3 * * *',
- format($job$do $body$ begin
- if clock_timestamp() >= %L::timestamptz then
-   perform cron.unschedule('observatory-noaa-forecast-bulletin');
- else
-   perform observatory_sync.collect_noaa_prospective('forecast_bulletin');
- end if;
- end $body$;$job$,clock_timestamp()+interval '7 days'));
-select cron.schedule(
- 'observatory-noaa-propagated-wind','4,34 * * * *',
- format($job$do $body$ begin
- if clock_timestamp() >= %L::timestamptz then
-   perform cron.unschedule('observatory-noaa-propagated-wind');
- else
-   perform observatory_sync.collect_noaa_prospective('propagated_wind');
- end if;
- end $body$;$job$,clock_timestamp()+interval '7 days'));
+ end $body$;$job$,statement_timestamp()+interval '7 days',job_name,source_id))
+from (values
+ ('observatory-noaa-kp-forecast','11 */3 * * *','kp_forecast'),
+ ('observatory-noaa-forecast-bulletin','13 */3 * * *','forecast_bulletin'),
+ ('observatory-noaa-propagated-wind','4,34 * * * *','propagated_wind')
+) as jobs(job_name,cadence,source_id);

@@ -15,5 +15,6 @@ done
   sed '/^create extension http with schema observatory_sync;$/r test_refresh_http_fixture.sql' schedule.sql | sed '/^create extension http with schema observatory_sync;$/d'
   if [[ "${BASELINE_ONLY:-0}" != 1 ]]; then cat noaa_prospective.sql; fi
   cat test_noaa_prospective.sql
+  sed '/^-- ACTIVATE_HERE$/r activate_noaa_prospective.sql' test_noaa_prospective_activation.sql
 } | docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres
 echo NOAA_PROSPECTIVE_FIXTURE_PASS
