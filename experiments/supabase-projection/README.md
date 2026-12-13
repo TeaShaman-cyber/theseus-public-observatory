@@ -446,3 +446,57 @@ readback against the exact parser hash and original attempt identity. Do not
 execute fixture writes in production. Existing raw capture and its expiry
 remain unchanged. The combined coverage report does not yet consume these
 receipts; magnetic usable counts remain unknown there.
+
+## Operational neutron monitor pilot (#114)
+
+`nmdb_capture.sql` installs owner-only attempt and measurement tables and the
+collector for the documented experimental [NMDB realtime file](https://www.nmdb.eu/software/python/realtime/).
+The selected station cohort is AATB, APTY, JUNG, NEWK, OULU, SOPO, spanning
+several geographic regions and cutoff rigidities. The live feed reports
+minute-start count rates; correction/validation parity with NEST is not
+established. Never pool absolute rates or assume calibration continuity.
+See `docs/research/particle-sources.md` for the JUNG regime break.
+
+Each bounded response (maximum 128 KiB admitted for parsing) has a receipt
+with HTTP outcome, response length, hash, and station-specific counts and
+first/latest timestamps. The raw body is not retained; its hash alone is
+not a replayable snapshot. Persist only selected numeric measurements and
+changes relative to the most recently recorded value at the same station
+and minute (including reversions); unchanged overlapping windows add no
+measurement rows. Missing stations are explicit zero *row counts*, never
+zero rates. `available` means at least one selected timestamp is within
+15 minutes of receipt, not that all stations are fresh or scientifically
+validated. `stale` retains valid older rows. Invalid syntax/duplicate keys
+or future selected timestamps reject the response; failures are receipts.
+Unknown station codes with valid row syntax are not persisted.
+
+The 250 MiB database guard is checked before each capture; the response cap
+bounds parsing, not network transfer. Six full minute series yield at most
+8640 new timestamp keys/day, excluding revisions; monitor actual bytes/day
+and coverage before increasing the cohort. No calendar expiry, but no
+claim of unlimited retention. No automated deletion, raw public mirror,
+new privilege or provider. For noncommercial research only under the
+[NMDB conditions](https://www.nmdb.eu/nest/statements.html), acknowledge
+NMDB (EU FP7 213007) and individual monitors: AATB Institute of Ionosphere,
+APTY Polar Geophysical Institute, OULU Sodankyla Geophysical Observatory
+(University of Oulu), JUNG Physikalisches Institut University of Bern,
+NEWK University of Delaware/Bartol Research Institute, SOPO University of
+Wisconsin River Falls. See station-specific terms at
+https://www.nmdb.eu/station/aatb/, https://www.nmdb.eu/station/apty/,
+https://cosmicrays.oulu.fi/readme.html, https://www.nmdb.eu/station/jung/,
+https://www.nmdb.eu/station/newk/, https://www.nmdb.eu/station/sopo/.
+JUNG/NEWK/SOPO require acknowledgement and copies of papers to their listed
+contacts. No publication or commercial use authorized by this capture.
+
+Offline acceptance:
+
+```sh
+bash experiments/supabase-projection/test_nmdb_capture.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+
+Apply reviewed SQL; invoke `select observatory_sync.collect_nmdb();` as
+owner and inspect receipts and selected measurements. After successful
+manual capture apply `activate_nmdb.sql` for 15-minute polling (UTC/GMT);
+verify actual scheduled receipt independently. To stop only the job use
+`select cron.unschedule('observatory-nmdb-realtime');` as its owner.
+Preserve data; do not infer missing intervals from current feed alone.
