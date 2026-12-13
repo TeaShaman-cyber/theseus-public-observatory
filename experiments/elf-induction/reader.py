@@ -45,6 +45,13 @@ def spectrum(epoch_ns, voltage, frequency, gain):
         raise ValueError("invalid time fill")
     tw = t.reshape(-1, WINDOW)
     exact = np.all(np.diff(tw, axis=1) == STEP_NS, axis=1)
+    disjoint = np.zeros(len(tw), dtype=bool)
+    last_end = None
+    for i in np.flatnonzero(exact):
+        start, end = int(tw[i, 0]), int(tw[i, -1])
+        if last_end is None or start > last_end:
+            disjoint[i] = True
+            last_end = end
     xv = x.reshape(-1, WINDOW, 2).astype(float)
     valid = np.all(np.isfinite(xv) & (np.abs(xv) < 1e20), axis=1)
     hz = np.fft.rfftfreq(WINDOW, 1 / FS)
@@ -54,13 +61,14 @@ def spectrum(epoch_ns, voltage, frequency, gain):
         "window_seconds": WINDOW / FS,
         "total_windows": len(tw),
         "exact_windows": int(exact.sum()),
+        "nonoverlapping_windows": int(disjoint.sum()),
         "usable_windows": [],
         "status": [],
         "frequency_hz": hz[band].tolist(),
         "psd_nt2_per_hz": [],
     }
     for j in range(2):
-        good = exact & valid[:, j]
+        good = disjoint & valid[:, j]
         n = int(good.sum())
         result["usable_windows"].append(n)
         if n < MIN_WINDOWS:
@@ -139,11 +147,15 @@ def read_hour(station, hour):
         if t.dtype != np.int64 or np.any(t == np.iinfo(np.int64).min):
             raise ValueError("CDF epoch fill/type")
         first, last = cdflib.cdfepoch.to_datetime(t[[0, -1]])
+        earliest, latest = cdflib.cdfepoch.to_datetime(np.array([t.min(), t.max()]))
         start = np.datetime64(hour.replace(tzinfo=None), "ns")
         end = start + np.timedelta64(3600, "s")
-        if abs(first - start) > np.timedelta64(60, "s") or abs(
-            last - end
-        ) > np.timedelta64(60, "s"):
+        if (
+            abs(first - start) > np.timedelta64(60, "s")
+            or abs(last - end) > np.timedelta64(60, "s")
+            or earliest < start - np.timedelta64(60, "s")
+            or latest > end + np.timedelta64(60, "s")
+        ):
             raise ValueError("hour identity mismatch")
         out = spectrum(
             t,

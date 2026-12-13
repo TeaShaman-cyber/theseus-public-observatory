@@ -10,7 +10,8 @@ Follow the CDF Rules_of_use, including contacting the PI before using the
 data for publication or presentation. Do not publish the diagnostic JSON,
 source files or derived spectra in the public repository.
 
-Use a disposable Python environment with `requirements.txt`.
+Use a disposable CPython 3.12/3.13 Linux x86_64 environment. Install the
+locked wheels with `python -m pip install --require-hashes --only-binary=:all: -r requirements.txt`.
 From this directory:
 
 ```sh
@@ -30,7 +31,11 @@ automated schedule or historical bulk read.
   voltage and calibration units. Use H/D only; missing Z is not zero.
 - Split into nonoverlapping 20 s windows. A window is eligible only when
   all internal timestamp increments are exactly 15,625,000 ns and the
-  selected voltage channel is finite and non-fill. No cross-window FFT.
+  selected voltage channel is finite and non-fill. Exact-grid windows must
+  also follow the last admitted time interval without overlap or reversal;
+  forward gaps are allowed. No repeated interval counts twice. All epoch
+  extrema must remain inside the nominal hour with the documented 60 s
+  endpoint tolerance. No cross-window FFT.
 - Remove each window mean, Hann taper, average one-sided periodograms
   with density normalization. Inspect 6–25 Hz only, dividing voltage
   power by interpolated squared positive sensitivity (V/nT). No

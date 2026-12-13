@@ -39,6 +39,22 @@ class SpectrumTest(unittest.TestCase):
         )
         self.assertEqual(out["psd_nt2_per_hz"], [None, None])
 
+    def test_repeated_windows_do_not_inflate_support(self):
+        t = self.t.copy()
+        for i in range(2, 11):
+            t[i * WINDOW : (i + 1) * WINDOW] = t[WINDOW : 2 * WINDOW]
+        out = spectrum(t, self.x, self.freq, self.gain)
+        self.assertEqual(out["exact_windows"], 12)
+        self.assertEqual(out["usable_windows"], [3, 3])
+        self.assertEqual(out["psd_nt2_per_hz"], [None, None])
+
+    def test_forward_gap_allowed_but_backward_window_rejected(self):
+        t = self.t.copy()
+        t[2 * WINDOW :] += WINDOW * STEP_NS
+        t[4 * WINDOW : 5 * WINDOW] = t[:WINDOW]
+        out = spectrum(t, self.x, self.freq, self.gain)
+        self.assertEqual(out["usable_windows"], [11, 11])
+
     def test_gain_not_extrapolated(self):
         for f, g in [
             (np.array([7, 25]), self.gain),
