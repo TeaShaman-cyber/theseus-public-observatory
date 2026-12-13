@@ -358,3 +358,56 @@ verify cron owner/timezone and first actual run. Stop only that schedule with
 `select cron.unschedule('observatory-noaa-scales');` if needed. No calendar
 expiry; compare actual coverage and resource use after seven days. Do not run
 fixture writes in production. Preserve the existing Git collector.
+
+## Combined operational coverage (#9/#35/#47)
+
+`operational_coverage.sql` adds the owner-only `operational_coverage` report
+without changing the original `receipt_coverage` v1 function. It appends six
+physical streams (NOAA Kp/scales and IRT/KAK fresh/revisit) to the existing
+19-stream result, preserving its bounded complete UTC-hour inputs:
+
+```sql
+select observatory_sync.operational_coverage(
+  '2026-12-12T23:00:00Z', '2026-12-13T01:00:00Z', clock_timestamp());
+```
+
+Run only after the specified end time. The physical denominator is the
+versioned **current documented activation episodes**, not a retrospective
+assumption of continuous collection. It counts due ticks with a full
+10-minute receipt window inside the requested period. A late/missing receipt
+is not silently filled; an earlier manual capture is not counted against a
+new schedule. Candidate receipt coverage counts a tick once, while
+`confirmed_scheduled_bins` requires a matching successful retained cron run
+and a receipt within its run interval. A successful cron without a receipt
+is still missing; missing cron proof is not proof of no execution. A manual
+attempt overlapping a scheduled run cannot be distinguished without a new
+identity contract, so this is time-bound corroboration, not an exact run ID
+on the receipt. Receipts outside due windows are not counted in this report
+and remain in their original tables. Magnetic windows are matched to the
+expected fresh/revisit target, not just station and capture time.
+
+The magnetic `usable_bins` value is null: accepted raw responses are
+`received_unvalidated`, not certified physical samples. Validate and reconcile
+with `scripts/magnetic_read.py`; that validation is not yet a persistent
+coverage ledger. NOAA usable means parser-admitted response, not a new or
+fresh physical observation. The original 19 streams retain their v1 nominal
+receipt-bin semantics and caller-selected activation scope.
+
+`physical_schedule_episodes()` records the observed job identities and
+first intended due times for this deployment. The renewed magnetic episode
+ends at the documented expiry; earlier pilot evidence is not discarded, but
+outside this denominator. On restore, rescheduling, or admission changes,
+review and update this manifest from actual runtime receipts; do not assume
+job IDs are portable or that an active configuration proves execution.
+No new evidence table, privilege or scheduler is introduced.
+
+Offline acceptance (disposable PG17 with fake cron metadata):
+
+```sh
+bash experiments/supabase-projection/test_operational_coverage.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+
+Fixture checks include activation manifest, duplicate receipt bins,
+preactivation/expiry, missing/green cron without receipt, HTTP failure,
+matching target windows and explicit magnetic unknown validity. Production
+installation and query readback are separate from fixture success.
