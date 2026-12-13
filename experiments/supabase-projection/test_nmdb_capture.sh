@@ -14,6 +14,7 @@ done
   cat schema.sql
   sed '/^create extension http with schema observatory_sync;$/r test_refresh_http_fixture.sql' schedule.sql | sed '/^create extension http with schema observatory_sync;$/d'
   if [[ "${BASELINE_ONLY:-0}" != 1 ]]; then cat nmdb_capture.sql; fi
+  cat nmdb_missing_marker.sql
   cat test_nmdb_capture.sql
 } | docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres
 echo NMDB_CAPTURE_FIXTURE_PASS
