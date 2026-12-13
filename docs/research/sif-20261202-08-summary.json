@@ -1,0 +1,363 @@
+{
+  "source": "fmi-tropomi-sif-l3-daily",
+  "source_info": "https://sampo.fmi.fi/tropomi_l3/info.php",
+  "units": "mW/m2/sr/nm",
+  "region_bounds_south_north_west_east": {
+    "Amazon": [
+      -5,
+      0,
+      -65,
+      -60
+    ],
+    "Congo": [
+      -2,
+      2,
+      20,
+      25
+    ],
+    "SE_Australia": [
+      -35,
+      -30,
+      145,
+      150
+    ]
+  },
+  "minimum_matched_cells": 100,
+  "grid_sha256": "1fe2230200b668f05e6d5a745f1f7069e781095376a260394a4848ae0c61f0cc",
+  "rows": [
+    {
+      "date_label": "2026-12-02",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261202.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:30.614573+00:00",
+      "sha256": "26a12fd9b0eaf0e06eb27edc2786b10d1a1919f39b08ebafcf15c96b31ab10d4",
+      "response_bytes": 3812184,
+      "global_support": [
+        "2026-12-02T23:56:58.855000+00:00",
+        "2026-12-03T00:29:06.614000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 0,
+          "total_cells": 5000,
+          "median_sif": null,
+          "median_uncertainty": null
+        },
+        "Congo": {
+          "valid_cells": 0,
+          "total_cells": 4000,
+          "median_sif": null,
+          "median_uncertainty": null
+        },
+        "SE_Australia": {
+          "valid_cells": 0,
+          "total_cells": 5000,
+          "median_sif": null,
+          "median_uncertainty": null
+        }
+      }
+    },
+    {
+      "date_label": "2026-12-03",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261203.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:32.710528+00:00",
+      "sha256": "818c2f6fb677ffcb7566f25d28d937938434233cf2f4d7220e2b52d93419d92b",
+      "response_bytes": 38024283,
+      "global_support": [
+        "2026-12-03T01:38:28.645000+00:00",
+        "2026-12-04T00:10:19.634000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 430,
+          "total_cells": 5000,
+          "median_sif": 1.3935326476271674,
+          "median_uncertainty": 0.3743909039731306
+        },
+        "Congo": {
+          "valid_cells": 3226,
+          "total_cells": 4000,
+          "median_sif": 1.0871353799381351,
+          "median_uncertainty": 0.3359662280804403
+        },
+        "SE_Australia": {
+          "valid_cells": 4250,
+          "total_cells": 5000,
+          "median_sif": 0.3966982331905222,
+          "median_uncertainty": 0.30223536846955257
+        }
+      }
+    },
+    {
+      "date_label": "2026-12-04",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261204.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:34.823140+00:00",
+      "sha256": "fb82176c3dfad9de4d08d3dce43ab010136f40bd223fb5b8101d705f347e6327",
+      "response_bytes": 35384674,
+      "global_support": [
+        "2026-12-04T01:19:26.786000+00:00",
+        "2026-12-04T23:51:40.335000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 1038,
+          "total_cells": 5000,
+          "median_sif": 1.8868630810542664,
+          "median_uncertainty": 0.36546828387036334
+        },
+        "Congo": {
+          "valid_cells": 1209,
+          "total_cells": 4000,
+          "median_sif": 0.8748524172785129,
+          "median_uncertainty": 0.35638252694570927
+        },
+        "SE_Australia": {
+          "valid_cells": 0,
+          "total_cells": 5000,
+          "median_sif": null,
+          "median_uncertainty": null
+        }
+      }
+    },
+    {
+      "date_label": "2026-12-05",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261205.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:36.887258+00:00",
+      "sha256": "7e7f1002fc0abab46a2d7625a384fba836f7d56264041edfcf982558ec20f7b7",
+      "response_bytes": 35266977,
+      "global_support": [
+        "2026-12-05T01:00:25.408000+00:00",
+        "2026-12-05T23:33:09.198000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 2291,
+          "total_cells": 5000,
+          "median_sif": 1.7838683972238458,
+          "median_uncertainty": 0.37160940742585613
+        },
+        "Congo": {
+          "valid_cells": 2314,
+          "total_cells": 4000,
+          "median_sif": 1.1096868880244553,
+          "median_uncertainty": 0.3324220066562333
+        },
+        "SE_Australia": {
+          "valid_cells": 0,
+          "total_cells": 5000,
+          "median_sif": null,
+          "median_uncertainty": null
+        }
+      }
+    },
+    {
+      "date_label": "2026-12-06",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261206.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:39.003724+00:00",
+      "sha256": "1ecc853c3f79f3e371baf1a636f6e28b6d54ddd8e743383f38bab6d0f5731c00",
+      "response_bytes": 38206160,
+      "global_support": [
+        "2026-12-06T00:41:23.671000+00:00",
+        "2026-12-07T00:54:30.171000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 905,
+          "total_cells": 5000,
+          "median_sif": 1.3959241501785873,
+          "median_uncertainty": 0.3693494862024609
+        },
+        "Congo": {
+          "valid_cells": 1100,
+          "total_cells": 4000,
+          "median_sif": 1.244968893809472,
+          "median_uncertainty": 0.34061394585349813
+        },
+        "SE_Australia": {
+          "valid_cells": 5000,
+          "total_cells": 5000,
+          "median_sif": 0.25602739761533644,
+          "median_uncertainty": 0.28931145859956237
+        }
+      }
+    },
+    {
+      "date_label": "2026-12-07",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261207.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:41.079847+00:00",
+      "sha256": "e04786cd587a88a0436919c5078e49943e9a0984586c9a08f4189db44564c4af",
+      "response_bytes": 38878618,
+      "global_support": [
+        "2026-12-07T02:03:51.602000+00:00",
+        "2026-12-08T00:35:38.751000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 1962,
+          "total_cells": 5000,
+          "median_sif": 1.3239554673377034,
+          "median_uncertainty": 0.35786314751375636
+        },
+        "Congo": {
+          "valid_cells": 3638,
+          "total_cells": 4000,
+          "median_sif": 1.4800026026459872,
+          "median_uncertainty": 0.35432326812313697
+        },
+        "SE_Australia": {
+          "valid_cells": 3146,
+          "total_cells": 5000,
+          "median_sif": 0.18266505017700763,
+          "median_uncertainty": 0.30392006892493495
+        }
+      }
+    },
+    {
+      "date_label": "2026-12-08",
+      "url": "https://tropomi-sif-l3.data.lit.fmi.fi/S5P_OFFL_L3_SIF_dailycomposite_20261208.nc.gz",
+      "outcome": "available",
+      "retrieved_at": "2026-12-13T11:24:43.138865+00:00",
+      "sha256": "78725bfe6ccbc57f36143d53376ed521f4fbcdf16ad003252d79cd73512457d0",
+      "response_bytes": 39844008,
+      "global_support": [
+        "2026-12-08T01:44:51.542000+00:00",
+        "2026-12-09T00:16:47.289000+00:00"
+      ],
+      "regions": {
+        "Amazon": {
+          "valid_cells": 3067,
+          "total_cells": 5000,
+          "median_sif": 1.383138060116909,
+          "median_uncertainty": 0.3558127472901593
+        },
+        "Congo": {
+          "valid_cells": 3729,
+          "total_cells": 4000,
+          "median_sif": 1.1853832330251741,
+          "median_uncertainty": 0.33253554387445033
+        },
+        "SE_Australia": {
+          "valid_cells": 5000,
+          "total_cells": 5000,
+          "median_sif": 0.27647329013270294,
+          "median_uncertainty": 0.2832735678980981
+        }
+      }
+    }
+  ],
+  "adjacent_changes": [
+    {
+      "from": "2026-12-02",
+      "to": "2026-12-03",
+      "regions": {
+        "Amazon": {
+          "matched_cells": 0,
+          "median_delta": null
+        },
+        "Congo": {
+          "matched_cells": 0,
+          "median_delta": null
+        },
+        "SE_Australia": {
+          "matched_cells": 0,
+          "median_delta": null
+        }
+      }
+    },
+    {
+      "from": "2026-12-03",
+      "to": "2026-12-04",
+      "regions": {
+        "Amazon": {
+          "matched_cells": 0,
+          "median_delta": null
+        },
+        "Congo": {
+          "matched_cells": 939,
+          "median_delta": -0.10248319789158167
+        },
+        "SE_Australia": {
+          "matched_cells": 0,
+          "median_delta": null
+        }
+      }
+    },
+    {
+      "from": "2026-12-04",
+      "to": "2026-12-05",
+      "regions": {
+        "Amazon": {
+          "matched_cells": 399,
+          "median_delta": -0.0554116730915597
+        },
+        "Congo": {
+          "matched_cells": 671,
+          "median_delta": 0.207348222622313
+        },
+        "SE_Australia": {
+          "matched_cells": 0,
+          "median_delta": null
+        }
+      }
+    },
+    {
+      "from": "2026-12-05",
+      "to": "2026-12-06",
+      "regions": {
+        "Amazon": {
+          "matched_cells": 464,
+          "median_delta": -0.21635965920882394
+        },
+        "Congo": {
+          "matched_cells": 0,
+          "median_delta": null
+        },
+        "SE_Australia": {
+          "matched_cells": 0,
+          "median_delta": null
+        }
+      }
+    },
+    {
+      "from": "2026-12-06",
+      "to": "2026-12-07",
+      "regions": {
+        "Amazon": {
+          "matched_cells": 120,
+          "median_delta": -0.011240718126582672
+        },
+        "Congo": {
+          "matched_cells": 1000,
+          "median_delta": 0.15239185186207171
+        },
+        "SE_Australia": {
+          "matched_cells": 3146,
+          "median_delta": -0.05013962739722454
+        }
+      }
+    },
+    {
+      "from": "2026-12-07",
+      "to": "2026-12-08",
+      "regions": {
+        "Amazon": {
+          "matched_cells": 1056,
+          "median_delta": 0.029148949389739665
+        },
+        "Congo": {
+          "matched_cells": 3396,
+          "median_delta": -0.31121290098290466
+        },
+        "SE_Australia": {
+          "matched_cells": 3146,
+          "median_delta": 0.08536463158448113
+        }
+      }
+    }
+  ]
+}
