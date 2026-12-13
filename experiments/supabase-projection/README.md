@@ -560,3 +560,54 @@ fixed lead-time bins with persistence based on information then available.
 Record repeated issuance/target pairs without treating them as independent
 events. No medical or model-quality predictions, no retroactive reclassification
 of archived forecasts, no causal claim or widening #11.
+
+## Operational GIRO foF2 pilot (#122)
+
+The [GIRO FastChar](https://giro.uml.edu/didbase/scaled.php) public read form
+returns station-specific UTC measurements derived from ionograms. Its form
+uses POST for a read query, with fixed foF2 selection, explicit Search submit
+and three-hour overlapping UTC intervals. Fixed stations: JR055 (Juliusruh,
+Leibniz Institute of Atmospheric Physics), MZ152 (Warsaw), TR169 (Tromso).
+Observed live cadence/availability differs by station; do not assume common
+regular samples. Values are MHz, CS is provider autoscaling confidence
+0–100, 999 manual, -1 unknown. QD is retained as the provider token, not
+decoded or used to assert scientific validation. `available` means a
+structurally valid nonempty response with its latest tag within 45 minutes
+of receipt, not complete coverage or validated calibration. Counts of
+CS>=70 (including manual) and unknown confidence are separate. A zero
+row count is not a zero frequency; unexpected row format is a recorded
+failure, never a substitute value.
+
+Each private append-only receipt retains station, query start/end,
+generation, receipt/measurement times, HTTP status, accepted body hash
+(UTF-8 text), byte count, parsed selected numeric rows and error class.
+No raw body or provider guest/IP header is stored. Repeated overlapping
+measurements remain separately timestamped revisions; choose an as-of
+receipt per station/tag for prospective analysis, not a naive union or
+silent overwrite. Cap 64 KiB after receipt, 256 rows/window, 10 s HTTP
+timeout, 3 s connect timeout, no redirects and existing 250 MiB guard.
+Respect 429 and access restrictions; no automatic retry storm.
+
+[GIRO rules](https://giro.uml.edu/didbase/RulesOfTheRoad.html):
+CC BY-NC-SA 4.0, noncommercial research only, sharing restricted to current
+LGDC account holders; no public redistribution of selected or raw rows.
+Acknowledge original station providers and Lowell GIRO Data Center,
+Reinisch & Galkin (2011), DOI 10.5047/eps.2011.03.001, and
+http://spase.info/SMWG/Observatory/GIRO; consult station contacts before
+scientific publication and offer coauthorship per rules. No provider
+contact or publication authorized by this pilot.
+
+Offline fixture (existing PostgreSQL 17 image):
+```sh
+bash experiments/supabase-projection/test_giro_capture.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+Apply reviewed `giro_capture.sql` once and manually invoke
+`observatory_sync.collect_giro(text)` for JR055, MZ152, TR169 as owner.
+Inspect receipts, counts and confidence. Only then apply
+`activate_giro.sql` once as the cron owner. The three jobs run every 30
+minutes at staggered minutes 09/39, 10/40, 12/42 UTC and self-unschedule
+after seven days. Stop early using the exact names in that file. At most
+1008 nominal requests in seven days plus manual acceptance; live responses
+are currently about 1–3 KB each, selected JSON rows larger than text;
+measure actual database growth and coverage before extending. All existing
+collectors and permissions remain unchanged. No #11 scope expansion.
