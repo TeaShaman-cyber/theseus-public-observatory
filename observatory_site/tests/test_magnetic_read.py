@@ -113,3 +113,29 @@ class MagneticTests(unittest.TestCase):
         a["payload_sha256"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "digest"):
             reconcile([a])
+
+    def test_validation_receipts_bind_attempts_and_missing_values(self):
+        from scripts.magnetic_read import validation_receipts
+
+        a = attempt(
+            payload(["2017-09-08T00:00Z,0,1,2,99999"]), "2017-09-08 07:00:00+00"
+        )
+        b = attempt("not available", "2017-09-08 07:01:00+00", "http_error")
+        c = attempt("bad header", "2017-09-08 07:02:00+00")
+        receipts = validation_receipts([a, b, c])
+        self.assertEqual(len(receipts), 3)
+        self.assertEqual(receipts[0]["verdict"], "partial")
+        self.assertEqual(
+            receipts[0]["missing"], {"x": 359, "y": 359, "z": 359, "f": 360}
+        )
+        self.assertEqual(receipts[0]["payload_sha256"], a["payload_sha256"])
+        self.assertEqual(receipts[0]["captured_at"], "2017-09-08T07:00:00Z")
+        self.assertRegex(receipts[0]["parser_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(receipts[1]["verdict"], "not_available")
+        self.assertIsNone(receipts[1]["missing"])
+        self.assertEqual(receipts[2]["verdict"], "invalid_payload")
+        self.assertIsNone(receipts[2]["missing"])
+        self.assertEqual(validation_receipts([a, b, c]), receipts)
+        self.assertNotIn("body", receipts[0])
+        with self.assertRaisesRegex(ValueError, "digest"):
+            validation_receipts([dict(a, payload_sha256="0" * 64)])

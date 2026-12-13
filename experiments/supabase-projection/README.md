@@ -411,3 +411,38 @@ Fixture checks include activation manifest, duplicate receipt bins,
 preactivation/expiry, missing/green cron without receipt, HTTP failure,
 matching target windows and explicit magnetic unknown validity. Production
 installation and query readback are separate from fixture success.
+
+## Derived magnetic validation receipts (#47)
+
+`magnetic_validation.sql` adds owner-only append-only derived receipts keyed
+by the original attempt identity and SHA-256 of the actual Python parser
+source. `scripts.magnetic_read.validation_receipts(attempts)` reuses the
+existing reconciliation and verifies the raw hash before returning metadata
+(no original body in the result). Missing counts use X/Y/Z/F order; complete
+means four zeros, partial means at least one missing channel-minute;
+invalid_payload and not_available retain null counts. A later parser revision
+can coexist, not overwrite a prior result. This is a parser-admission record,
+not definitive calibration/quality certification.
+
+The owner-only `record_magnetic_validation` function accepts station, window
+start, capture time, payload hash, parser hash, verdict and four missing
+counts (SQL NULL for unvalidated/unavailable). It checks original identity and
+outcome, rejects conflicting same-version replay, and retains exact repeats
+without adding records. SQL checks identity and structure, not the truth of
+an arbitrary caller's scientific claim; run the reviewed Python parser.
+No new read or write grant, public endpoint, or scheduler. Independent
+validation execution remains a separate acceptance requirement; a successful
+interactive import is not proof of autonomous operation.
+
+Offline acceptance:
+
+```sh
+python3 -m unittest observatory_site.tests.test_magnetic_read -v
+bash experiments/supabase-projection/test_magnetic_validation.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+
+Apply reviewed SQL only to the existing owner-controlled project. Verify
+readback against the exact parser hash and original attempt identity. Do not
+execute fixture writes in production. Existing raw capture and its expiry
+remain unchanged. The combined coverage report does not yet consume these
+receipts; magnetic usable counts remain unknown there.
