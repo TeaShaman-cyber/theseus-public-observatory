@@ -45,6 +45,14 @@ jobs:
       - name: Test repository and site
         run: bash tools/dev/check
 
+      - name: Test optional ELF diagnostic
+        working-directory: experiments/elf-induction
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest -v test_reader
+          python -m ruff check reader.py test_reader.py
+          python -m ruff format --check reader.py test_reader.py
+
       - name: Rebuild disposable research index
         run: python scripts/build-observatory-index.py --repo-root . --output data/index/observatory.duckdb
 
