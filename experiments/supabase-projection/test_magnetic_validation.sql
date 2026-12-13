@@ -33,7 +33,7 @@ begin
  perform observatory_sync.record_magnetic_validation('irt',w,c,h,repeat('d',64),'partial',array[0,0,0,360]);
  if (select count(*) from observatory_sync.magnetic_validations)<>3 then raise exception 'revision or failure lost'; end if;
  begin
-  delete from observatory_sync.magnetic_validations;
+  delete from observatory_sync.magnetic_validations where station='irt' and window_start=w;
   raise exception 'delete permitted';
  exception when insufficient_privilege then null; end;
  if has_table_privilege('anon','observatory_sync.magnetic_validations','select')
