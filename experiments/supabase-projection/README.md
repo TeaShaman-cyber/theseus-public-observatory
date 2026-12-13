@@ -505,3 +505,58 @@ manual capture apply `activate_nmdb.sql` for 15-minute polling (UTC/GMT);
 verify actual scheduled receipt independently. To stop only the job use
 `select cron.unschedule('observatory-nmdb-realtime');` as its owner.
 Preserve data; do not infer missing intervals from current feed alone.
+
+## Prospective NOAA evidence pilot (#120)
+
+Three fixed public NOAA SWPC products add prospective context without changing
+the existing Kp/scales collectors or the retrospective #11 design:
+
+- `kp_forecast`: [structured Kp forecast](https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json).
+  Only rows explicitly marked predicted, with 3h UTC labels strictly after
+  response receipt, enter the summary. Observed/estimated rows are not
+  forecast targets. The JSON has no issuance field; receipt time is the
+  conservative availability bound, not a fabricated issuance time.
+- `forecast_bulletin`: [3-day forecast](https://services.swpc.noaa.gov/text/3-day-forecast.txt).
+  The full bulletin and explicit issuance header are retained; the numerical
+  table is not parsed here. Do not assign its issuance to the separately
+  retrieved JSON. Header validation is not full scientific validation.
+- `propagated_wind`: [Geospace rolling hour](https://services.swpc.noaa.gov/products/geospace/propagated-solar-wind-1-hour.json).
+  The compact product has separate input and propagated UTC timestamps.
+  Header, row shape, field types and timestamps are checked. Instrument identity,
+  coordinate frame, quality flags and propagation method are not established
+  by this file alone. It is not a direct calibrated L1 measurement product.
+  Both latter streams remain `received_unvalidated`, not admitted physical
+  measurements or parsed forecasts.
+
+Each request retains a receipt, accepted-size body, SHA-256 of UTF-8 body,
+and source-specific summary where structurally admissible. Revisions and
+repeated captures are append-only. Transport errors and non-200s are not
+measurements; invalid JSON/schema does not publish a summary. Response
+acceptance is bounded at 64 KiB after receipt, HTTP timeout 10 s, connect
+timeout 3 s, no redirects. Existing 250 MiB database guard is checked before
+each request. No new public grants, raw mirror or external service.
+Use NOAA attribution; no third-party rights inferred.
+
+Offline fixture (existing PostgreSQL 17 image):
+```sh
+bash experiments/supabase-projection/test_noaa_prospective.sh LOCAL_POSTGRES17_IMAGE_ID
+```
+Apply reviewed `noaa_prospective.sql` once; call
+`observatory_sync.collect_noaa_prospective(text)` as owner for each of the
+three source IDs above. Inspect actual receipts and timestamps. Only after
+live acceptance run `activate_noaa_prospective.sql` once as the cron owner.
+It schedules two forecast polls per 3h cycle and wind at :04/:34 UTC for
+seven days, then each job self-unschedules. Stop early using
+`cron.unschedule` with the exact job name from that file. No other jobs
+are altered. At most ~448 nominal captures in seven days, plus canaries;
+current bodies ~2/7/7 KB, about 3 MB uncompressed in total, before row
+overhead; maximum accepted body budget ~28 MiB. Verify actual size/cadence
+and failure classes before extending. Missing polls and unvalidated
+payloads do not count as usable measurements.
+
+Future evaluation uses only forecasts already captured before the relevant
+3h target, matches valid observed Kp at the same target, and compares
+fixed lead-time bins with persistence based on information then available.
+Record repeated issuance/target pairs without treating them as independent
+events. No medical or model-quality predictions, no retroactive reclassification
+of archived forecasts, no causal claim or widening #11.
