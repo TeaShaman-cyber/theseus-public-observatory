@@ -332,22 +332,22 @@ is already established.
 ### Satellite SIF / chlorophyll fluorescence
 
 - **Family:** biological / vegetation remote sensing
-- **Authority:** public Earth-observation products; exact production dataset/API still to be selected
+- **Authority:** FMI TROPOMI daily L3 SIF ([product information](https://sampo.fmi.fi/tropomi_l3/info.php)); ESA L2, FMI HARP L3; OCO products remain candidates
 - **Reference route:** https://www.earthdata.nasa.gov/learn/trainings/solar-induced-fluorescence-sif-observations-assessing-vegetation-changes-related
 - **Observable:** solar-induced chlorophyll fluorescence and derived vegetation-response measures
-- **Units/type:** product-dependent radiance/fluorescence variables
-- **Timestamp semantics:** satellite acquisition/product time
-- **Cadence/latency:** product-dependent
+- **Units/type:** measured SIF mW/m2/sr/nm; reported retrieval uncertainty; grid 0.05° × 0.1°
+- **Timestamp semantics:** daily product labels, global acquisition support; cell-level time unavailable in L3
+- **Cadence/latency:** daily files with variable multi-day publication lag (Dec8 available Dec12); not continuous regional coverage
 - **Retention:** potentially long historical coverage
-- **Health contract:** not defined until a concrete product is selected
+- **Health contract:** bounded on-demand reader, exact source/grid digest, support, counts, uncertainty and same-cell changes; explicit unavailable/error; no raw mirror
 - **Known gaps/biases:** seasonality, illumination, temperature, water stress, cloud/retrieval effects, spatial aggregation
 - **Cost:** moderate analytical/storage cost
 - **Information value:** global biological layer orthogonal to provider telemetry
 - **Research consumers:** geomagnetic-vs-biological-response tests; environmental controls
 - **Privacy/ethics:** low
-- **Status:** `EVALUATING`
+- **Status:** `ACCEPTED` for bounded on-demand research reads only; continuous collector and inference not admitted
 - **Evidence note:** the recovered 2026 global SIF/geomagnetic preprint is withdrawn and must not be the sole admission rationale
-- **Stop/advance condition:** choose a reproducible public SIF product, establish acquisition/timestamp semantics and controls, then open a narrow collector/experiment issue
+- **Stop/advance condition:** [#117 pilot](sif-structure.md); extend comparable coverage and environmental controls before biological association claims.
 
 ### Photobacterium phosphoreum monitoring
 
