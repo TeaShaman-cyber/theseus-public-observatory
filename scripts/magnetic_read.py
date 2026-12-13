@@ -12,6 +12,7 @@ import subprocess
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, build_opener
 
@@ -289,6 +290,26 @@ def reconcile(attempts):
             }
         )
     return summaries
+
+
+def validation_receipts(attempts):
+    """Derived receipts only; bind each result to exact parser and input identity."""
+    if not isinstance(attempts, list) or len(attempts) > MAX_ATTEMPTS:
+        raise ValueError("attempt bound exceeded or unexpected input")
+    parser_sha256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    return [
+        {
+            "station": window["station"],
+            "window_start": window["window_start"],
+            "captured_at": iso(datetime.fromisoformat(item["captured_at"])),
+            "payload_sha256": item["payload_sha256"],
+            "parser_sha256": parser_sha256,
+            "verdict": item["validation"],
+            "missing": item.get("missing"),
+        }
+        for window in reconcile(attempts)
+        for item in window["attempts"]
+    ]
 
 
 def read_buffer(project, start, end):
