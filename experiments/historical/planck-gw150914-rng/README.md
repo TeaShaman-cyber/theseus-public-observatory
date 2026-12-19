@@ -22,7 +22,23 @@ The observed maximum was common under each tested phase randomization. The round
 
 [fetch.py](fetch.py) retrieves about 84 MB from NASA/IPAC IRSA and GWOSC. [reference](reference) binds each input name to its offset (or None for the full waveform), length and SHA-256. The full Planck map is unnecessary.
 
+## Relative rotations of the Planck rings
+
+[Protocol before the new statistic](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/125#issuecomment-7875376846) · [Results](rotations.txt) · [Code](rotations.py) · [Checks](test_rotations.py)
+
+This exploratory follow-up asks whether the rings line up at the same Galactic longitude. It does not use a GW waveform as a filter. The original common-phase test preserved pairwise cross spectra and thus preserved the very alignment tested here.
+
+After centering and normalizing each ring, take the mean of the six within-pole pair correlations at zero lag. Independently rotate each ring by a whole number of longitude bins. A common rotation per pole cancels, leaving 512² settings at each pole. For shifts i and j of rings B and C relative to A, the sum is AB(i) + AC(j) + BC(j−i), with circular indices. Sort the southern sums once and count the qualifying partners of each northern sum by binary search. Include the observed setting and ties within 1e-12 in mean correlation. This exhausts the discrete reference set without drawing random shifts.
+
+**Primary result.** Mean correlation 0.05928. Of 68,719,476,736 settings, 6,946,223,405 reached or exceeded it (10.1081%). The non-inpainted field gave 10.1881%. These are fractions under independent rotation, not estimates of how often the universe produces this pattern. Rotations also disrupt ordinary angular correlations. This is not a test against simulated CMB skies.
+
+**Sensitivity.** The planned N256 exclusion reduced the fraction to 4.27%. Its two pair correlations were −0.00671 and −0.02528. Removing the ring also changes the relative weight of the two poles. The [post hoc six omissions](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/125#issuecomment-7875404425) span 4.27% to 25.23%. The Bonferroni-adjusted minimum for those six alone is 25.63%. The [local diagnostic](https://github.com/TeaShaman-cyber/theseus-public-observatory/issues/125#issuecomment-7875417702) retains all rings and replaces just the six flagged samples by periodic linear interpolation before the FFT. This yields 10.69% (11.20% without inpainting). It does not recover the true missing temperatures. The band splits are descriptive only.
+
+Tests include direct shifted dot products, small-grid enumeration, common rotation invariance, an all-ties control, an aligned control, a file swap and an optimized interpreter. Only the small synthetic test fixture uses a seeded generator. The historical replay verifies the old RNG output before providing spectra to the new calculation.
+
 ## Replay
+
+Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
 
 Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3, pip, NumPy 1.26.4, SciPy 1.11.4 and curl. The pinned HEALPix wheel provides the compiled coordinate check. The temporary directory keeps downloaded files outside the checkout.
 
@@ -33,13 +49,16 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
   cp fetch.py compare.py reference sample.bin comparison.txt "$work/"
+  cp rotations.py test_rotations.py rotations.txt "$work/"
   cd "$work"
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONOPTIMIZE=0
   python3 -m pip install --target validation --only-binary=:all: --no-deps astropy-healpix==1.0.3
   python3 fetch.py > observed
   diff -u <(LC_ALL=C sort reference) <(LC_ALL=C sort observed)
-  PYTHONPATH=validation/astropy_healpix python3 compare.py > replay.txt
-  diff -u comparison.txt replay.txt
+  export PYTHONPATH=validation/astropy_healpix
+  python3 -m unittest -v test_rotations
+  python3 rotations.py > replay.txt
+  diff -u rotations.txt replay.txt
 )
 ```
 
