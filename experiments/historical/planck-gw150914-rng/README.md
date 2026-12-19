@@ -36,6 +36,10 @@ After centering and normalizing each ring, take the mean of the six within-pole 
 
 Tests include direct shifted dot products, small-grid enumeration, common rotation invariance, an all-ties control, an aligned control, a file swap and an optimized interpreter. Only the small synthetic test fixture uses a seeded generator. The historical replay verifies the old RNG output before providing spectra to the new calculation.
 
+## Gaussian sky comparison
+
+[ΛCDM reference, method and results](LCDM.md). To include this additional simulation, run `export RUN_LCDM=1` before the replay block. The ordinary replay is unchanged.
+
 ## Replay
 
 Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
@@ -50,6 +54,9 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
   trap 'rm -rf "$work"' EXIT
   cp fetch.py compare.py reference sample.bin comparison.txt "$work/"
   cp rotations.py test_rotations.py rotations.txt "$work/"
+  if [[ ${RUN_LCDM:-0} == 1 ]]; then
+    cp lcdm.py test_lcdm.py lcdm.txt "$work/"
+  fi
   cd "$work"
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONOPTIMIZE=0
   python3 -m pip install --target validation --only-binary=:all: --no-deps astropy-healpix==1.0.3
@@ -59,6 +66,11 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
   python3 -m unittest -v test_rotations
   python3 rotations.py > replay.txt
   diff -u rotations.txt replay.txt
+  if [[ ${RUN_LCDM:-0} == 1 ]]; then
+    python3 -m unittest -v test_lcdm
+    python3 lcdm.py > simulated.txt
+    diff -u lcdm.txt simulated.txt
+  fi
 )
 ```
 
