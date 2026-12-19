@@ -40,6 +40,10 @@ Tests include direct shifted dot products, small-grid enumeration, common rotati
 
 [ΛCDM reference, method and results](LCDM.md). To include this additional simulation, run `export RUN_LCDM=1` before the replay block. The ordinary replay is unchanged.
 
+## Prediction across poles
+
+[Cross-band transfer, results and controls](CROSSBAND.md). To include the forecast checks and simulated skies, run `export RUN_CROSSBAND=1` before the replay. This can run independently of the full RUN_LCDM simulation.
+
 ## Replay
 
 Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
@@ -57,6 +61,9 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
   if [[ ${RUN_LCDM:-0} == 1 ]]; then
     cp lcdm.py test_lcdm.py lcdm.txt "$work/"
   fi
+  if [[ ${RUN_CROSSBAND:-0} == 1 ]]; then
+    cp lcdm.py crossband.py test_crossband.py crossband.txt "$work/"
+  fi
   cd "$work"
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONOPTIMIZE=0
   python3 -m pip install --target validation --only-binary=:all: --no-deps astropy-healpix==1.0.3
@@ -70,6 +77,11 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
     python3 -m unittest -v test_lcdm
     python3 lcdm.py > simulated.txt
     diff -u lcdm.txt simulated.txt
+  fi
+  if [[ ${RUN_CROSSBAND:-0} == 1 ]]; then
+    python3 -m unittest -v test_crossband
+    python3 crossband.py > transfer.txt
+    diff -u crossband.txt transfer.txt
   fi
 )
 ```
