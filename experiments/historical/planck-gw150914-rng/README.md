@@ -48,6 +48,8 @@ Tests include direct shifted dot products, small-grid enumeration, common rotati
 
 [Paired JEPA forecasts, controls and separate CPU replay](FROZEN.md) compare the same learned targets with and without a penalty on predictor dispersion.
 
+[Amplitude ceilings](AMPLITUDE.md) measure how much rescaling alone could recover with access to the held answers.
+
 ## Replay
 
 Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
