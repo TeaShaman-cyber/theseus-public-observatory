@@ -50,15 +50,29 @@ Tests include direct shifted dot products, small-grid enumeration, common rotati
 
 [Amplitude ceilings](AMPLITUDE.md) measure how much rescaling alone could recover with access to the held answers.
 
+## Probability forecasts
+
+[Cross-pole probability forecasts](CHANCES.md) test changes in fine amplitude distributions at four thresholds, including a control with equal expected power.
+
 ## Replay
 
 Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
 
-Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3, pip, NumPy 1.26.4, SciPy 1.11.4 and curl. The pinned HEALPix wheel provides the compiled coordinate check. The temporary directory keeps downloaded files outside the checkout.
+Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3, pip, NumPy 1.26.4, SciPy 1.11.4 and [curl 8.4.0 or newer](https://curl.se/docs/manpage.html#--max-filesize) for streaming size limits. The pinned HEALPix wheel provides the compiled coordinate check. The temporary directory keeps downloaded files outside the checkout.
 
 ```bash
 (
   set -euo pipefail
+  python3 - <<'PYTHON'
+import re
+import subprocess
+
+line = subprocess.check_output(["curl", "--version"], text=True).splitlines()[0]
+for component in ("curl ", "libcurl/"):
+    match = re.search(r"\b" + component + r"(\d+)\.(\d+)\.(\d+)\b", line)
+    if not match or tuple(map(int, match.groups())) < (8, 4, 0):
+        raise SystemExit("Replay requires curl and libcurl >= 8.4.0")
+PYTHON
   sha256sum -c SHA256SUMS
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
@@ -70,6 +84,9 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
   if [[ ${RUN_CROSSBAND:-0} == 1 ]]; then
     cp lcdm.py crossband.py test_crossband.py crossband.txt "$work/"
   fi
+  if [[ ${RUN_CHANCES:-0} == 1 ]]; then
+    cp lcdm.py crossband.py test_crossband.py chances.py test_chances.py chances.txt "$work/"
+  fi
   cd "$work"
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONOPTIMIZE=0
   python3 -m pip install --target validation --only-binary=:all: --no-deps astropy-healpix==1.0.3
@@ -77,6 +94,11 @@ Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3
   diff -u <(LC_ALL=C sort reference) <(LC_ALL=C sort observed)
   export PYTHONPATH=validation/astropy_healpix
   python3 -m unittest -v test_rotations
+  if [[ ${RUN_CHANCES:-0} == 1 ]]; then
+    python3 -m unittest -v test_crossband test_chances
+    python3 chances.py > probabilities.txt
+    diff -u chances.txt probabilities.txt
+  fi
   python3 rotations.py > replay.txt
   diff -u rotations.txt replay.txt
   if [[ ${RUN_LCDM:-0} == 1 ]]; then
