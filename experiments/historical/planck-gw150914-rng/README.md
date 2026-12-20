@@ -44,6 +44,10 @@ Tests include direct shifted dot products, small-grid enumeration, common rotati
 
 [Cross-band transfer, results and controls](CROSSBAND.md). To include the forecast checks and simulated skies, run `export RUN_CROSSBAND=1` before the replay. This can run independently of the full RUN_LCDM simulation.
 
+## Frozen target experiment
+
+[Paired JEPA forecasts, controls and separate CPU replay](FROZEN.md) compare the same learned targets with and without a penalty on predictor dispersion.
+
 ## Replay
 
 Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
