@@ -58,11 +58,21 @@ Tests include direct shifted dot products, small-grid enumeration, common rotati
 
 Use this entry point instead of the archived standalone instructions in README.txt. The historical compare.py checks digest membership only and relies on Python assertions. The wrapper refuses optimized Python, verifies each payload against its specific pinned name and size before parsing, and checks the original output byte for byte. The six archived files remain unchanged.
 
-Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3, pip, NumPy 1.26.4, SciPy 1.11.4 and curl. The pinned HEALPix wheel provides the compiled coordinate check. The temporary directory keeps downloaded files outside the checkout.
+Run the following from this directory in Bash on Linux x86-64 with Python 3.12.3, pip, NumPy 1.26.4, SciPy 1.11.4 and [curl 8.4.0 or newer](https://curl.se/docs/manpage.html#--max-filesize) for streaming size limits. The pinned HEALPix wheel provides the compiled coordinate check. The temporary directory keeps downloaded files outside the checkout.
 
 ```bash
 (
   set -euo pipefail
+  python3 - <<'PYTHON'
+import re
+import subprocess
+
+line = subprocess.check_output(["curl", "--version"], text=True).splitlines()[0]
+for component in ("curl ", "libcurl/"):
+    match = re.search(r"\b" + component + r"(\d+)\.(\d+)\.(\d+)\b", line)
+    if not match or tuple(map(int, match.groups())) < (8, 4, 0):
+        raise SystemExit("Replay requires curl and libcurl >= 8.4.0")
+PYTHON
   sha256sum -c SHA256SUMS
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
