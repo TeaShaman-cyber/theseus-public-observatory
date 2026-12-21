@@ -6,14 +6,25 @@ on:
       - '.github/workflows/crpropa-pilot.yml'
 permissions:
   contents: read
+concurrency:
+  group: crpropa-pilot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}
     steps:
+      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+        with:
+          miniforge-version: "26.9.4-2"
+          activate-environment: ""
+          auto-activate-base: false
       - name: Install pinned CRPropa
         run: |
-          conda create -y -n crpropa-pilot -c conda-forge -c crpropa crpropa::crpropa=3.3.1
+          conda create --override-channels -y -n crpropa-pilot -c conda-forge -c crpropa crpropa::crpropa=3.3.1
           conda list -n crpropa-pilot
       - name: Native tests
         run: conda run -n crpropa-pilot testCRPropa
