@@ -1,0 +1,22 @@
+name: CRPropa transport pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/crpropa-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install pinned CRPropa
+        run: |
+          conda create -y -n crpropa-pilot -c conda-forge -c crpropa crpropa::crpropa=3.3.1
+          conda list -n crpropa-pilot
+      - name: Native tests
+        run: conda run -n crpropa-pilot testCRPropa
+      - name: Python transport API smoke
+        run: |
+          conda run -n crpropa-pilot python -c 'import crpropa as c; print(c.__file__); print(c.DiffusionSDE); print(c.UniformMagneticField)'
