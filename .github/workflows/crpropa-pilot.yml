@@ -35,7 +35,8 @@ jobs:
         env:
           OMP_NUM_THREADS: "1"
         run: |
-          conda run -n crpropa-pilot python - <<'PY'
+          set -o pipefail
+          cat > "$RUNNER_TEMP/crpropa-benchmark.py" <<'PY'
           import crpropa as c
           import numpy as np
           c.Random.instance().seed(152)
@@ -61,3 +62,5 @@ jobs:
                   print(f'epsilon={epsilon} E_GeV={energy/c.GeV} variance_ratio={ratio.tolist()}',flush=True)
                   assert np.all(np.abs(ratio-1)<0.08)
           PY
+          conda run --no-capture-output -n crpropa-pilot python "$RUNNER_TEMP/crpropa-benchmark.py" | tee "$RUNNER_TEMP/crpropa-benchmark.log"
+          test "$(grep -c '^epsilon=' "$RUNNER_TEMP/crpropa-benchmark.log")" -eq 6
