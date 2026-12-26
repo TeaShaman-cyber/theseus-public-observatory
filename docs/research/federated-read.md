@@ -528,3 +528,45 @@ Replay of the five retained NASA pilot inputs (math-research-lab#210,
 comment 7284817672) yields 436 train and 325 holdout scored hours, and
 detects the excluded May 2024 minimum: -406 nT raw versus -198 nT scored.
 This is a retrospective replay, not an independent experiment.
+
+## Registered exploratory relaxation comparison (#100)
+
+Optional numerical library, with separately pinned dependencies and fixture CI:
+
+```sh
+python3.13 -m venv /tmp/observatory-relaxation
+/tmp/observatory-relaxation/bin/python -m pip install --require-hashes --only-binary=:all: -r experiments/relaxation/requirements.lock
+/tmp/observatory-relaxation/bin/python -m unittest discover -s experiments/relaxation -v
+```
+
+```python
+from scripts.relaxation_compare import compare
+receipt = compare(result, train_ids, holdout_ids, warmup_hours=48)
+```
+
+Consumes the same inner input result and revalidates the screen. No
+network or database writes. Reject insufficient inputs before fitting.
+Use measured hourly Bz and speed to derive max(0,-V*Bz/1000-0.5) mV/m;
+target -Dst in nT. Zero initial state for each contiguous episode;
+same-partition adjacent windows preserve state, train/holdout never
+share state. Evaluate both same-bin and one-hour driver lag, without
+choosing the lag on holdout. Fixed grids: time constants 1,2,4,6,7.7,
+10,15,20,30,48,72,96 hours; beta shape .02,.05,.1,.15,.2,.24,.249.
+Static, one/two positive RC modes, normalized beta kernel (integrated
+bin masses via regularized incomplete beta), and variable decay
+2.4 exp(9.74/(4.69+driver+0.5)) hours. The last is an O'Brien-style
+approximation, not the full pressure-corrected physical model.
+Fit free intercept and nonnegative gains using train-only NNLS;
+select candidate within each family on training RMSE, then score
+all families on holdout, both pooled and per window; windows with zero
+scored rows have null metrics, not zero error. No winning
+model or statistical significance is inferred. Record input audit,
+configuration digest, runtime package versions; caller retains
+exact method Git revision and outer input receipt separately.
+No automatic source selection, scientific acceptance, or publication.
+Excluded extrema remain explicit, and the 48 h warmup is not
+a guarantee of equilibration for the longest modeled times.
+
+Historical five-window replay (same data as math#210, not a new
+holdout): ten lag/family RMSE values match the original exploratory
+script within 1e-8 nT on Python 3.13.18 / NumPy 2.2.6 / SciPy 1.15.3.
