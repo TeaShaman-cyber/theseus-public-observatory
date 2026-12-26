@@ -55,5 +55,5 @@ jobs:
           shellcheck --version
           jactionlint --no-online
           zizmor --offline --no-config --strict-collection .github/workflows
-          shellcheck tools/ci/json-lint tools/dev/check
+          shellcheck tools/ci/json-lint tools/dev/check tools/dev/check-research
           tools/ci/json-lint

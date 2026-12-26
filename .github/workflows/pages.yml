@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -44,6 +44,22 @@ jobs:
 
       - name: Test repository and site
         run: bash tools/dev/check
+
+      - name: Setup pinned research Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.3"
+
+      - name: Offline historical research regression
+        run: |
+          python -m venv "$RUNNER_TEMP/research-venv"
+          "$RUNNER_TEMP/research-venv/bin/python" -m pip install -r experiments/historical/tid-recovery/R05/requirements.lock
+          RESEARCH_PYTHON="$RUNNER_TEMP/research-venv/bin/python" bash tools/dev/check-research
+
+      - name: Restore site Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
 
       - name: Rebuild disposable research index
         run: python scripts/build-observatory-index.py --repo-root . --output data/index/observatory.duckdb
