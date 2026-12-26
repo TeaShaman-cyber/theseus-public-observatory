@@ -1,0 +1,66 @@
+name: CRPropa transport pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/crpropa-pilot.yml'
+permissions:
+  contents: read
+concurrency:
+  group: crpropa-pilot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+        with:
+          miniforge-version: "26.9.4-2"
+          activate-environment: ""
+          auto-activate-base: false
+      - name: Install pinned CRPropa
+        run: |
+          conda create --override-channels -y -n crpropa-pilot -c conda-forge -c crpropa crpropa::crpropa=3.3.1
+          conda list -n crpropa-pilot
+      - name: Native tests
+        run: conda run -n crpropa-pilot testCRPropa
+      - name: Python transport API smoke
+        run: |
+          conda run -n crpropa-pilot python -c 'import crpropa as c; print(c.__file__); print(c.DiffusionSDE); print(c.UniformMagneticField)'
+      - name: Spatial diffusion benchmark
+        env:
+          OMP_NUM_THREADS: "1"
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/crpropa-benchmark.py" <<'PY'
+          import crpropa as c
+          import numpy as np
+          c.Random.instance().seed(152)
+          field = c.UniformMagneticField(c.Vector3d(0, 0, c.nG))
+          step = 10*c.kpc
+          n = 10000
+          for epsilon in (0.1, 0.5, 1.0):
+              model = c.DiffusionSDE(field, 1e-4, step, step, epsilon)
+              for energy in (4*c.GeV, 400*c.GeV):
+                  positions = []
+                  for _ in range(n):
+                      p = c.Candidate()
+                      p.current.setId(c.nucleusId(1,1))
+                      p.current.setEnergy(energy)
+                      for _ in range(5):
+                          model.process(p)
+                      assert abs(p.getTrajectoryLength()/(5*step)-1) < 1e-9
+                      v = p.current.getPosition()
+                      positions.append([v.x,v.y,v.z])
+                  d = 6.1e24*(energy/(4*c.GeV))**(1/3)
+                  expected = 2*d*5*step/c.c_light*np.array([epsilon,epsilon,1])
+                  ratio = np.var(positions,axis=0,ddof=1)/expected
+                  print(f'epsilon={epsilon} E_GeV={energy/c.GeV} variance_ratio={ratio.tolist()}',flush=True)
+                  assert np.all(np.abs(ratio-1)<0.08)
+          PY
+          conda run --no-capture-output -n crpropa-pilot python "$RUNNER_TEMP/crpropa-benchmark.py" | tee "$RUNNER_TEMP/crpropa-benchmark.log"
+          test "$(grep -c '^epsilon=' "$RUNNER_TEMP/crpropa-benchmark.log")" -eq 6
